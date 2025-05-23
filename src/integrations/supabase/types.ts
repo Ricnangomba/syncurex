@@ -9,6 +9,174 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          appointment_date: string
+          appointment_time: string
+          created_at: string
+          id: string
+          location: string | null
+          notes: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          appointment_date: string
+          appointment_time: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          appointment_date?: string
+          appointment_time?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_records: {
+        Row: {
+          id: string
+          notes: string | null
+          record_type: string
+          recorded_at: string
+          unit: string | null
+          user_id: string
+          value: string
+        }
+        Insert: {
+          id?: string
+          notes?: string | null
+          record_type: string
+          recorded_at?: string
+          unit?: string | null
+          user_id: string
+          value: string
+        }
+        Update: {
+          id?: string
+          notes?: string | null
+          record_type?: string
+          recorded_at?: string
+          unit?: string | null
+          user_id?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      health_tips: {
+        Row: {
+          category: string
+          created_at: string
+          health_focus: string[] | null
+          id: string
+          tip_text: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          health_focus?: string[] | null
+          id?: string
+          tip_text: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          health_focus?: string[] | null
+          id?: string
+          tip_text?: string
+        }
+        Relationships: []
+      }
+      med_profiles: {
+        Row: {
+          allergies: string[] | null
+          conditions: string[] | null
+          created_at: string
+          date_of_birth: string | null
+          first_name: string | null
+          gender: string | null
+          height: number | null
+          id: string
+          last_name: string | null
+          weight: number | null
+        }
+        Insert: {
+          allergies?: string[] | null
+          conditions?: string[] | null
+          created_at?: string
+          date_of_birth?: string | null
+          first_name?: string | null
+          gender?: string | null
+          height?: number | null
+          id: string
+          last_name?: string | null
+          weight?: number | null
+        }
+        Update: {
+          allergies?: string[] | null
+          conditions?: string[] | null
+          created_at?: string
+          date_of_birth?: string | null
+          first_name?: string | null
+          gender?: string | null
+          height?: number | null
+          id?: string
+          last_name?: string | null
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      medications: {
+        Row: {
+          created_at: string
+          dosage: string
+          end_date: string | null
+          frequency: string
+          id: string
+          instructions: string | null
+          is_active: boolean | null
+          name: string
+          qr_code_data: string | null
+          start_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dosage: string
+          end_date?: string | null
+          frequency: string
+          id?: string
+          instructions?: string | null
+          is_active?: boolean | null
+          name: string
+          qr_code_data?: string | null
+          start_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dosage?: string
+          end_date?: string | null
+          frequency?: string
+          id?: string
+          instructions?: string | null
+          is_active?: boolean | null
+          name?: string
+          qr_code_data?: string | null
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null

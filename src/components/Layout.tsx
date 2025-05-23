@@ -1,0 +1,147 @@
+
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
+import { 
+  Pill, 
+  CalendarDays, 
+  LineChart, 
+  Home, 
+  User, 
+  Menu, 
+  X, 
+  LogOut,
+  Bell
+} from 'lucide-react';
+
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+const Layout: React.FC<LayoutProps> = ({ children }) => {
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const { signOut, user } = useAuth();
+  const location = useLocation();
+
+  const navLinks = [
+    { name: 'Dashboard', path: '/dashboard', icon: <Home className="mr-2 h-5 w-5" /> },
+    { name: 'Medications', path: '/medications', icon: <Pill className="mr-2 h-5 w-5" /> },
+    { name: 'Appointments', path: '/appointments', icon: <CalendarDays className="mr-2 h-5 w-5" /> },
+    { name: 'Health Tracker', path: '/health-tracker', icon: <LineChart className="mr-2 h-5 w-5" /> },
+    { name: 'Profile', path: '/profile', icon: <User className="mr-2 h-5 w-5" /> },
+  ];
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      {/* Mobile sidebar toggle */}
+      <div className="fixed top-0 left-0 z-40 w-full bg-white border-b md:hidden">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            >
+              {isSidebarOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
+            </Button>
+            <span className="ml-2 text-xl font-bold text-primary">MedPal</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button variant="ghost" size="icon">
+              <Bell className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sidebar */}
+      <div
+        className={`fixed inset-0 z-30 transform bg-white transition duration-300 ease-in-out md:hidden ${
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col h-full pt-16 pb-4 px-4">
+          <div className="flex items-center mb-10 mt-4">
+            <span className="text-2xl font-bold text-primary">MedPal</span>
+          </div>
+          <nav className="space-y-1 flex-1 overflow-y-auto">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className={`flex items-center px-4 py-3 text-base font-medium rounded-md ${
+                  location.pathname === link.path
+                    ? 'bg-gray-100 text-primary'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+                }`}
+                onClick={() => setIsSidebarOpen(false)}
+              >
+                {link.icon}
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-4">
+            <Button 
+              variant="outline"
+              className="flex w-full items-center" 
+              onClick={() => signOut()}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Sign Out
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
+        <div className="flex flex-col flex-grow border-r bg-white overflow-y-auto">
+          <div className="flex items-center justify-center h-16 px-4 border-b">
+            <span className="text-2xl font-bold text-primary">MedPal</span>
+          </div>
+          <div className="flex-grow flex flex-col px-4 py-6">
+            <nav className="flex-1 space-y-2">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className={`flex items-center px-4 py-3 text-sm font-medium rounded-md ${
+                    location.pathname === link.path
+                      ? 'bg-gray-100 text-primary'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+                  }`}
+                >
+                  {link.icon}
+                  {link.name}
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-auto pt-4">
+              <Button 
+                variant="outline"
+                className="flex w-full items-center justify-center" 
+                onClick={() => signOut()}
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Sign Out
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex flex-col flex-1 md:ml-64 pt-16 md:pt-0">
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default Layout;
