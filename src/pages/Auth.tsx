@@ -1,12 +1,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Heart } from 'lucide-react';
 
 const Auth = () => {
   const [email, setEmail] = useState('');
@@ -14,6 +15,8 @@ const Auth = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get('tab') || 'signin';
 
   useEffect(() => {
     if (user) {
@@ -46,10 +49,13 @@ const Auth = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-secondary/30 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl text-primary">
+          <div className="flex justify-center">
+            <Heart className="h-12 w-12 text-primary" />
+          </div>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight lg:text-4xl text-primary">
             MedPal
           </h1>
           <p className="mt-2 text-sm text-gray-600">
@@ -57,7 +63,7 @@ const Auth = () => {
           </p>
         </div>
 
-        <Tabs defaultValue="signin" className="w-full">
+        <Tabs defaultValue={defaultTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="signin">Sign In</TabsTrigger>
             <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -82,6 +88,7 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      className="focus:border-primary focus:ring-primary"
                     />
                   </div>
                   <div className="space-y-2">
@@ -92,11 +99,16 @@ const Auth = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      className="focus:border-primary focus:ring-primary"
                     />
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-primary hover:bg-primary/90" 
+                    disabled={isSubmitting}
+                  >
                     {isSubmitting ? 'Signing in...' : 'Sign In'}
                   </Button>
                 </CardFooter>
@@ -123,6 +135,7 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      className="focus:border-primary focus:ring-primary"
                     />
                   </div>
                   <div className="space-y-2">
@@ -133,11 +146,16 @@ const Auth = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      className="focus:border-primary focus:ring-primary"
                     />
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-primary hover:bg-primary/90" 
+                    disabled={isSubmitting}
+                  >
                     {isSubmitting ? 'Creating account...' : 'Sign Up'}
                   </Button>
                 </CardFooter>

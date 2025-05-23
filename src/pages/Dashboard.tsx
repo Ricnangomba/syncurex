@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { ChevronRight, Calendar, AlertTriangle, Pill, Info } from 'lucide-react';
+import { ChevronRight, Calendar, AlertTriangle, Pill, Info, Plus } from 'lucide-react';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -81,23 +81,24 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+    <div className="container mx-auto px-4 py-6 md:py-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-primary/90">Dashboard</h1>
           <p className="text-gray-500 mt-1">Welcome back to your health center</p>
         </div>
         <div className="mt-4 md:mt-0">
-          <Button variant="default">
-            Add New Medication
+          <Button variant="default" className="bg-primary hover:bg-primary/90 flex items-center gap-1">
+            <Plus className="h-4 w-4" />
+            Add Medication
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-8">
+        <Card className="hover:shadow-md transition-shadow duration-200">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-medium flex items-center">
+            <CardTitle className="text-lg font-medium flex items-center text-primary/90">
               <Pill className="w-5 h-5 mr-2 text-primary" />
               Medications
             </CardTitle>
@@ -114,7 +115,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                 ))}
-                <Button variant="ghost" size="sm" className="w-full mt-2 text-primary" asChild>
+                <Button variant="ghost" size="sm" className="w-full mt-2 text-primary hover:bg-secondary/50" asChild>
                   <a href="/medications">
                     View All <ChevronRight className="ml-1 h-4 w-4" />
                   </a>
@@ -123,7 +124,7 @@ const Dashboard = () => {
             ) : (
               <div className="text-center py-4">
                 <p className="text-gray-500">No active medications</p>
-                <Button variant="link" size="sm" asChild>
+                <Button variant="link" size="sm" className="text-primary" asChild>
                   <a href="/medications/add">Add Medication</a>
                 </Button>
               </div>
@@ -131,9 +132,9 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-md transition-shadow duration-200">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-medium flex items-center">
+            <CardTitle className="text-lg font-medium flex items-center text-primary/90">
               <Calendar className="w-5 h-5 mr-2 text-primary" />
               Upcoming Appointments
             </CardTitle>
@@ -150,7 +151,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                 ))}
-                <Button variant="ghost" size="sm" className="w-full mt-2 text-primary" asChild>
+                <Button variant="ghost" size="sm" className="w-full mt-2 text-primary hover:bg-secondary/50" asChild>
                   <a href="/appointments">
                     View All <ChevronRight className="ml-1 h-4 w-4" />
                   </a>
@@ -159,7 +160,7 @@ const Dashboard = () => {
             ) : (
               <div className="text-center py-4">
                 <p className="text-gray-500">No upcoming appointments</p>
-                <Button variant="link" size="sm" asChild>
+                <Button variant="link" size="sm" className="text-primary" asChild>
                   <a href="/appointments/add">Schedule Appointment</a>
                 </Button>
               </div>
@@ -167,20 +168,20 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-md transition-shadow duration-200">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-medium flex items-center">
+            <CardTitle className="text-lg font-medium flex items-center text-primary/90">
               <Info className="w-5 h-5 mr-2 text-primary" />
               Health Tip
             </CardTitle>
             <CardDescription>{healthTip.category}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="bg-gray-50 p-4 rounded-lg">
+            <div className="bg-secondary/30 p-4 rounded-lg">
               <p className="text-sm">{healthTip.tip_text}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {healthTip.health_focus && healthTip.health_focus.map((focus: string) => (
-                  <span key={focus} className="inline-flex items-center px-2 py-1 bg-blue-100 text-xs rounded-full text-blue-800">
+                  <span key={focus} className="inline-flex items-center px-2 py-1 bg-primary/10 text-xs rounded-full text-primary">
                     {focus}
                   </span>
                 ))}
