@@ -11,6 +11,10 @@ import Layout from "./components/Layout";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import Medications from "./pages/Medications";
+import Appointments from "./pages/Appointments";
+import HealthTracker from "./pages/HealthTracker";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -41,10 +45,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <Layout>
-                      <div className="container mx-auto px-4 py-8">
-                        <h1 className="text-3xl font-bold tracking-tight">Medications</h1>
-                        <p className="text-gray-500 mt-1 mb-8">Coming soon</p>
-                      </div>
+                      <Medications />
                     </Layout>
                   </ProtectedRoute>
                 }
@@ -54,10 +55,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <Layout>
-                      <div className="container mx-auto px-4 py-8">
-                        <h1 className="text-3xl font-bold tracking-tight">Appointments</h1>
-                        <p className="text-gray-500 mt-1 mb-8">Coming soon</p>
-                      </div>
+                      <Appointments />
                     </Layout>
                   </ProtectedRoute>
                 }
@@ -67,10 +65,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <Layout>
-                      <div className="container mx-auto px-4 py-8">
-                        <h1 className="text-3xl font-bold tracking-tight">Health Tracker</h1>
-                        <p className="text-gray-500 mt-1 mb-8">Coming soon</p>
-                      </div>
+                      <HealthTracker />
                     </Layout>
                   </ProtectedRoute>
                 }
@@ -80,10 +75,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <Layout>
-                      <div className="container mx-auto px-4 py-8">
-                        <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
-                        <p className="text-gray-500 mt-1 mb-8">Coming soon</p>
-                      </div>
+                      <Profile />
                     </Layout>
                   </ProtectedRoute>
                 }
