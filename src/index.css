@@ -14,82 +14,84 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    /* Medical blue theme */
-    --primary: 210 100% 35%;
-    --primary-foreground: 210 40% 98%;
+    /* Custom medical theme colors */
+    --primary: 261 91% 51%; /* #570df6 */
+    --primary-foreground: 0 0% 98%;
 
-    /* Light blue accent */
-    --secondary: 199 89% 95%;
-    --secondary-foreground: 199 84% 20%;
+    /* Coral secondary */
+    --secondary: 0 70% 72%; /* #fe7271 */
+    --secondary-foreground: 0 0% 20%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 261 20% 96%;
+    --muted-foreground: 261 10% 46%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Gold accent */
+    --accent: 39 85% 69%; /* #efb673 */
+    --accent-foreground: 39 50% 20%;
 
     /* Warning/Alert red */
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 210 100% 35%;
+    --border: 261 20% 91%;
+    --input: 261 20% 91%;
+    --ring: 261 91% 51%;
 
     --radius: 0.5rem;
 
     /* Sidebar colors */
-    --sidebar-background: 210 50% 98%;
-    --sidebar-foreground: 210 50% 20%;
-    --sidebar-primary: 210 100% 35%;
+    --sidebar-background: 261 20% 98%;
+    --sidebar-foreground: 261 50% 20%;
+    --sidebar-primary: 261 91% 51%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 210 30% 95%;
-    --sidebar-accent-foreground: 210 50% 20%;
-    --sidebar-border: 210 30% 90%;
-    --sidebar-ring: 210 100% 50%;
+    --sidebar-accent: 261 20% 95%;
+    --sidebar-accent-foreground: 261 50% 20%;
+    --sidebar-border: 261 20% 90%;
+    --sidebar-ring: 261 91% 51%;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --foreground: 261 20% 98%;
 
     --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card-foreground: 261 20% 98%;
 
     --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover-foreground: 261 20% 98%;
 
-    /* Medical blue in dark mode */
-    --primary: 210 100% 50%;
+    /* Purple primary in dark mode */
+    --primary: 261 91% 65%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
-    /* Dark blue accent */
-    --secondary: 199 50% 25%;
-    --secondary-foreground: 210 40% 98%;
+    /* Coral secondary in dark mode */
+    --secondary: 0 70% 55%;
+    --secondary-foreground: 261 20% 98%;
 
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted-foreground: 261 20% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    /* Gold accent in dark mode */
+    --accent: 39 85% 55%;
+    --accent-foreground: 261 20% 98%;
 
     /* Warning/Alert red in dark mode */
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 261 20% 98%;
 
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 210 100% 50%;
+    --ring: 261 91% 65%;
     
     /* Sidebar colors in dark mode */
     --sidebar-background: 215 28% 17%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 210 100% 50%;
+    --sidebar-foreground: 261 20% 98%;
+    --sidebar-primary: 261 91% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 215 25% 22%;
-    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-accent-foreground: 261 20% 98%;
     --sidebar-border: 215 25% 25%;
-    --sidebar-ring: 210 100% 60%;
+    --sidebar-ring: 261 91% 70%;
   }
 }
 

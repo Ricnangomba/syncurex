@@ -33,16 +33,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-secondary/30">
+    <div className="flex min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
       {/* Mobile sidebar toggle */}
-      <div className="fixed top-0 left-0 z-40 w-full bg-white shadow-sm md:hidden">
+      <div className="fixed top-0 left-0 z-40 w-full bg-white/80 backdrop-blur-md shadow-sm md:hidden border-b border-primary/10">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="text-primary"
+              className="text-primary hover:bg-primary/10"
             >
               {isSidebarOpen ? (
                 <X className="h-6 w-6" />
@@ -50,10 +50,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Menu className="h-6 w-6" />
               )}
             </Button>
-            <span className="ml-2 text-xl font-bold text-primary">MedPal</span>
+            <span className="ml-2 text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
           </div>
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" className="text-primary">
+            <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
               <Bell className="h-5 w-5" />
             </Button>
           </div>
@@ -62,23 +62,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed inset-0 z-30 transform bg-white transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed inset-0 z-30 transform bg-white/95 backdrop-blur-md transition-transform duration-300 ease-in-out md:hidden ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full pt-16 pb-4 px-4">
           <div className="flex items-center mb-10 mt-4">
-            <span className="text-2xl font-bold text-primary">MedPal</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
           </div>
           <nav className="space-y-1 flex-1 overflow-y-auto">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`flex items-center px-4 py-3 text-base font-medium rounded-md ${
+                className={`flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 ${
                   location.pathname === link.path
-                    ? 'bg-secondary text-primary font-semibold'
-                    : 'text-gray-600 hover:bg-secondary/50 hover:text-primary'
+                    ? 'bg-gradient-to-r from-primary/20 to-secondary/10 text-primary font-semibold border border-primary/20'
+                    : 'text-gray-600 hover:bg-primary/10 hover:text-primary'
                 }`}
                 onClick={() => setIsSidebarOpen(false)}
               >
@@ -90,7 +90,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="mt-4">
             <Button 
               variant="outline"
-              className="flex w-full items-center border-primary text-primary hover:bg-primary hover:text-white" 
+              className="flex w-full items-center border-primary text-primary hover:bg-primary hover:text-white transition-all duration-200" 
               onClick={() => signOut()}
             >
               <LogOut className="mr-2 h-4 w-4" />
@@ -102,9 +102,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Desktop Sidebar */}
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
-        <div className="flex flex-col flex-grow border-r bg-sidebar shadow-sm overflow-y-auto">
-          <div className="flex items-center justify-center h-16 px-4 border-b border-sidebar-border">
-            <span className="text-2xl font-bold text-primary">MedPal</span>
+        <div className="flex flex-col flex-grow border-r border-primary/10 bg-white/80 backdrop-blur-md shadow-sm overflow-y-auto">
+          <div className="flex items-center justify-center h-16 px-4 border-b border-primary/10">
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
           </div>
           <div className="flex-grow flex flex-col px-4 py-6">
             <nav className="flex-1 space-y-2">
@@ -112,10 +112,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors duration-200 ${
+                  className={`flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                     location.pathname === link.path
-                      ? 'bg-secondary text-primary font-semibold'
-                      : 'text-sidebar-foreground hover:bg-secondary/50 hover:text-primary'
+                      ? 'bg-gradient-to-r from-primary/20 to-secondary/10 text-primary font-semibold border border-primary/20'
+                      : 'text-gray-600 hover:bg-primary/10 hover:text-primary'
                   }`}
                 >
                   {link.icon}
@@ -126,7 +126,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="mt-auto pt-4">
               <Button 
                 variant="outline"
-                className="flex w-full items-center justify-center border-primary text-primary hover:bg-primary hover:text-white transition-colors duration-200" 
+                className="flex w-full items-center justify-center border-primary text-primary hover:bg-primary hover:text-white transition-all duration-200" 
                 onClick={() => signOut()}
               >
                 <LogOut className="mr-2 h-4 w-4" />

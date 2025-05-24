@@ -49,13 +49,15 @@ const Auth = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary/30 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <div className="flex justify-center">
-            <Heart className="h-12 w-12 text-primary" />
+            <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+              <Heart className="h-6 w-6 text-white" />
+            </div>
           </div>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight lg:text-4xl text-primary">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             MedPal
           </h1>
           <p className="mt-2 text-sm text-gray-600">
@@ -64,15 +66,15 @@ const Auth = () => {
         </div>
 
         <Tabs defaultValue={defaultTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-gray-100">
+            <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-white">Sign In</TabsTrigger>
+            <TabsTrigger value="signup" className="data-[state=active]:bg-primary data-[state=active]:text-white">Sign Up</TabsTrigger>
           </TabsList>
           
           <TabsContent value="signin">
-            <Card>
+            <Card className="border-primary/20 shadow-lg">
               <CardHeader>
-                <CardTitle>Sign In</CardTitle>
+                <CardTitle className="text-primary">Sign In</CardTitle>
                 <CardDescription>
                   Enter your credentials to access your account
                 </CardDescription>
@@ -80,7 +82,7 @@ const Auth = () => {
               <form onSubmit={handleSignIn}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signin-email">Email</Label>
+                    <Label htmlFor="signin-email" className="text-primary/80">Email</Label>
                     <Input
                       id="signin-email"
                       type="email"
@@ -88,25 +90,25 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="focus:border-primary focus:ring-primary"
+                      className="border-primary/20 focus:border-primary focus:ring-primary"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signin-password">Password</Label>
+                    <Label htmlFor="signin-password" className="text-primary/80">Password</Label>
                     <Input
                       id="signin-password"
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="focus:border-primary focus:ring-primary"
+                      className="border-primary/20 focus:border-primary focus:ring-primary"
                     />
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button 
                     type="submit" 
-                    className="w-full bg-primary hover:bg-primary/90" 
+                    className="w-full bg-primary hover:bg-primary/90 text-white" 
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? 'Signing in...' : 'Sign In'}
@@ -117,9 +119,9 @@ const Auth = () => {
           </TabsContent>
           
           <TabsContent value="signup">
-            <Card>
+            <Card className="border-primary/20 shadow-lg">
               <CardHeader>
-                <CardTitle>Create Account</CardTitle>
+                <CardTitle className="text-primary">Create Account</CardTitle>
                 <CardDescription>
                   Sign up for a new account to manage your medications
                 </CardDescription>
@@ -127,7 +129,7 @@ const Auth = () => {
               <form onSubmit={handleSignUp}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
+                    <Label htmlFor="signup-email" className="text-primary/80">Email</Label>
                     <Input
                       id="signup-email"
                       type="email"
@@ -135,25 +137,25 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="focus:border-primary focus:ring-primary"
+                      className="border-primary/20 focus:border-primary focus:ring-primary"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
+                    <Label htmlFor="signup-password" className="text-primary/80">Password</Label>
                     <Input
                       id="signup-password"
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="focus:border-primary focus:ring-primary"
+                      className="border-primary/20 focus:border-primary focus:ring-primary"
                     />
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button 
                     type="submit" 
-                    className="w-full bg-primary hover:bg-primary/90" 
+                    className="w-full bg-primary hover:bg-primary/90 text-white" 
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? 'Creating account...' : 'Sign Up'}
