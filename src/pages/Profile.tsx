@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,6 +74,7 @@ const Profile = () => {
       
       setProfile(editedProfile);
       setIsEditing(false);
+      console.log('Profile saved successfully');
     } catch (error) {
       console.error('Error saving profile:', error);
     }

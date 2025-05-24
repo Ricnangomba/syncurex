@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ import { supabase } from '@/integrations/supabase/client';
 interface Appointment {
   id: string;
   title: string;
-  doctor_name?: string;
   appointment_date: string;
   appointment_time: string;
   location?: string;
@@ -30,7 +28,6 @@ const Appointments = () => {
   const [isAddingAppt, setIsAddingAppt] = useState(false);
   const [newAppt, setNewAppt] = useState({
     title: '',
-    doctor_name: '',
     appointment_date: '',
     appointment_time: '',
     location: '',
@@ -70,7 +67,6 @@ const Appointments = () => {
         .insert([{
           user_id: user.id,
           title: newAppt.title,
-          doctor_name: newAppt.doctor_name,
           appointment_date: newAppt.appointment_date,
           appointment_time: newAppt.appointment_time,
           location: newAppt.location,
@@ -81,7 +77,6 @@ const Appointments = () => {
       
       setNewAppt({
         title: '',
-        doctor_name: '',
         appointment_date: '',
         appointment_time: '',
         location: '',
@@ -89,6 +84,7 @@ const Appointments = () => {
       });
       setIsAddingAppt(false);
       fetchAppointments();
+      console.log('Appointment added successfully');
     } catch (error) {
       console.error('Error adding appointment:', error);
     }
@@ -145,15 +141,6 @@ const Appointments = () => {
                   value={newAppt.title}
                   onChange={(e) => setNewAppt({...newAppt, title: e.target.value})}
                   placeholder="e.g., Annual Checkup"
-                />
-              </div>
-              <div>
-                <Label htmlFor="doctor">Doctor Name</Label>
-                <Input
-                  id="doctor"
-                  value={newAppt.doctor_name}
-                  onChange={(e) => setNewAppt({...newAppt, doctor_name: e.target.value})}
-                  placeholder="e.g., Dr. Smith"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -231,12 +218,6 @@ const Appointments = () => {
                   <Clock className="h-4 w-4 mr-2" />
                   {appt.appointment_time}
                 </div>
-                {appt.doctor_name && (
-                  <div className="flex items-center text-sm text-gray-600">
-                    <User className="h-4 w-4 mr-2" />
-                    {appt.doctor_name}
-                  </div>
-                )}
                 {appt.location && (
                   <div className="flex items-center text-sm text-gray-600">
                     <MapPin className="h-4 w-4 mr-2" />

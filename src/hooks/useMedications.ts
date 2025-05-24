@@ -82,6 +82,7 @@ export const useMedications = () => {
       });
       setIsAddingMed(false);
       fetchMedications();
+      console.log('Medication added successfully');
     } catch (error) {
       console.error('Error adding medication:', error);
     }
