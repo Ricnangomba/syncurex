@@ -16,15 +16,11 @@ interface UserProfile {
   first_name?: string;
   last_name?: string;
   date_of_birth?: string;
-  phone?: string;
-  address?: string;
-  emergency_contact_name?: string;
-  emergency_contact_phone?: string;
-  medical_conditions?: string;
-  allergies?: string;
-  blood_type?: string;
-  insurance_provider?: string;
-  insurance_number?: string;
+  gender?: string;
+  height?: number;
+  weight?: number;
+  allergies?: string[];
+  conditions?: string[];
 }
 
 const Profile = () => {
@@ -87,6 +83,21 @@ const Profile = () => {
   const cancelEdit = () => {
     setEditedProfile(profile);
     setIsEditing(false);
+  };
+
+  const handleArrayFieldChange = (field: 'allergies' | 'conditions', value: string) => {
+    if (!editedProfile) return;
+    
+    const arrayValue = value.split(',').map(item => item.trim()).filter(item => item.length > 0);
+    setEditedProfile({
+      ...editedProfile,
+      [field]: arrayValue
+    });
+  };
+
+  const getArrayFieldValue = (field: 'allergies' | 'conditions') => {
+    const value = editedProfile?.[field];
+    return Array.isArray(value) ? value.join(', ') : '';
   };
 
   if (isLoading) {
@@ -201,29 +212,51 @@ const Profile = () => {
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="gender">Gender</Label>
                   {isEditing ? (
-                    <Input
-                      id="phone"
-                      value={editedProfile?.phone || ''}
-                      onChange={(e) => setEditedProfile({...editedProfile!, phone: e.target.value})}
-                    />
+                    <Select value={editedProfile?.gender || ''} onValueChange={(value) => setEditedProfile({...editedProfile!, gender: value})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                      </SelectContent>
+                    </Select>
                   ) : (
-                    <p className="text-sm text-gray-600 mt-1">{profile?.phone || 'Not provided'}</p>
+                    <p className="text-sm text-gray-600 mt-1">{profile?.gender || 'Not provided'}</p>
                   )}
                 </div>
               </div>
-              <div>
-                <Label htmlFor="address">Address</Label>
-                {isEditing ? (
-                  <Textarea
-                    id="address"
-                    value={editedProfile?.address || ''}
-                    onChange={(e) => setEditedProfile({...editedProfile!, address: e.target.value})}
-                  />
-                ) : (
-                  <p className="text-sm text-gray-600 mt-1">{profile?.address || 'Not provided'}</p>
-                )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="height">Height (cm)</Label>
+                  {isEditing ? (
+                    <Input
+                      id="height"
+                      type="number"
+                      value={editedProfile?.height || ''}
+                      onChange={(e) => setEditedProfile({...editedProfile!, height: parseFloat(e.target.value) || undefined})}
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-600 mt-1">{profile?.height ? `${profile.height} cm` : 'Not provided'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="weight">Weight (kg)</Label>
+                  {isEditing ? (
+                    <Input
+                      id="weight"
+                      type="number"
+                      value={editedProfile?.weight || ''}
+                      onChange={(e) => setEditedProfile({...editedProfile!, weight: parseFloat(e.target.value) || undefined})}
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-600 mt-1">{profile?.weight ? `${profile.weight} kg` : 'Not provided'}</p>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -233,41 +266,22 @@ const Profile = () => {
               <CardTitle className="text-primary">Medical Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="blood_type">Blood Type</Label>
-                  {isEditing ? (
-                    <Select value={editedProfile?.blood_type || ''} onValueChange={(value) => setEditedProfile({...editedProfile!, blood_type: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select blood type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="A+">A+</SelectItem>
-                        <SelectItem value="A-">A-</SelectItem>
-                        <SelectItem value="B+">B+</SelectItem>
-                        <SelectItem value="B-">B-</SelectItem>
-                        <SelectItem value="AB+">AB+</SelectItem>
-                        <SelectItem value="AB-">AB-</SelectItem>
-                        <SelectItem value="O+">O+</SelectItem>
-                        <SelectItem value="O-">O-</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">{profile?.blood_type || 'Not provided'}</p>
-                  )}
-                </div>
-              </div>
               <div>
-                <Label htmlFor="medical_conditions">Medical Conditions</Label>
+                <Label htmlFor="conditions">Medical Conditions</Label>
                 {isEditing ? (
                   <Textarea
-                    id="medical_conditions"
-                    value={editedProfile?.medical_conditions || ''}
-                    onChange={(e) => setEditedProfile({...editedProfile!, medical_conditions: e.target.value})}
-                    placeholder="List any medical conditions..."
+                    id="conditions"
+                    value={getArrayFieldValue('conditions')}
+                    onChange={(e) => handleArrayFieldChange('conditions', e.target.value)}
+                    placeholder="Enter conditions separated by commas..."
                   />
                 ) : (
-                  <p className="text-sm text-gray-600 mt-1">{profile?.medical_conditions || 'None listed'}</p>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {profile?.conditions && profile.conditions.length > 0 
+                      ? profile.conditions.join(', ') 
+                      : 'None listed'
+                    }
+                  </p>
                 )}
               </div>
               <div>
@@ -275,47 +289,18 @@ const Profile = () => {
                 {isEditing ? (
                   <Textarea
                     id="allergies"
-                    value={editedProfile?.allergies || ''}
-                    onChange={(e) => setEditedProfile({...editedProfile!, allergies: e.target.value})}
-                    placeholder="List any allergies..."
+                    value={getArrayFieldValue('allergies')}
+                    onChange={(e) => handleArrayFieldChange('allergies', e.target.value)}
+                    placeholder="Enter allergies separated by commas..."
                   />
                 ) : (
-                  <p className="text-sm text-gray-600 mt-1">{profile?.allergies || 'None listed'}</p>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {profile?.allergies && profile.allergies.length > 0 
+                      ? profile.allergies.join(', ') 
+                      : 'None listed'
+                    }
+                  </p>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-primary">Emergency Contact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="emergency_contact_name">Contact Name</Label>
-                  {isEditing ? (
-                    <Input
-                      id="emergency_contact_name"
-                      value={editedProfile?.emergency_contact_name || ''}
-                      onChange={(e) => setEditedProfile({...editedProfile!, emergency_contact_name: e.target.value})}
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">{profile?.emergency_contact_name || 'Not provided'}</p>
-                  )}
-                </div>
-                <div>
-                  <Label htmlFor="emergency_contact_phone">Contact Phone</Label>
-                  {isEditing ? (
-                    <Input
-                      id="emergency_contact_phone"
-                      value={editedProfile?.emergency_contact_phone || ''}
-                      onChange={(e) => setEditedProfile({...editedProfile!, emergency_contact_phone: e.target.value})}
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">{profile?.emergency_contact_phone || 'Not provided'}</p>
-                  )}
-                </div>
               </div>
             </CardContent>
           </Card>

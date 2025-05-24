@@ -13,8 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface HealthRecord {
   id: string;
-  metric_type: string;
-  value: number;
+  record_type: string;
+  value: string;
   unit: string;
   recorded_at: string;
   notes?: string;
@@ -27,7 +27,7 @@ const HealthTracker = () => {
   const [isAddingRecord, setIsAddingRecord] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState('blood_pressure');
   const [newRecord, setNewRecord] = useState({
-    metric_type: 'blood_pressure',
+    record_type: 'blood_pressure',
     value: '',
     unit: 'mmHg',
     notes: ''
@@ -72,8 +72,8 @@ const HealthTracker = () => {
         .from('health_records')
         .insert([{
           user_id: user.id,
-          metric_type: newRecord.metric_type,
-          value: parseFloat(newRecord.value),
+          record_type: newRecord.record_type,
+          value: newRecord.value,
           unit: newRecord.unit,
           notes: newRecord.notes,
           recorded_at: new Date().toISOString()
@@ -82,7 +82,7 @@ const HealthTracker = () => {
       if (error) throw error;
       
       setNewRecord({
-        metric_type: 'blood_pressure',
+        record_type: 'blood_pressure',
         value: '',
         unit: 'mmHg',
         notes: ''
@@ -94,19 +94,19 @@ const HealthTracker = () => {
     }
   };
 
-  const getChartData = (metricType: string) => {
+  const getChartData = (recordType: string) => {
     return healthRecords
-      .filter(record => record.metric_type === metricType)
+      .filter(record => record.record_type === recordType)
       .slice(0, 10)
       .reverse()
       .map(record => ({
         date: new Date(record.recorded_at).toLocaleDateString(),
-        value: record.value
+        value: parseFloat(record.value)
       }));
   };
 
-  const getLatestValue = (metricType: string) => {
-    const latest = healthRecords.find(record => record.metric_type === metricType);
+  const getLatestValue = (recordType: string) => {
+    const latest = healthRecords.find(record => record.record_type === recordType);
     return latest ? latest.value : null;
   };
 
@@ -140,9 +140,9 @@ const HealthTracker = () => {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="metric">Metric Type</Label>
-                <Select value={newRecord.metric_type} onValueChange={(value) => {
+                <Select value={newRecord.record_type} onValueChange={(value) => {
                   const metric = metricTypes.find(m => m.value === value);
-                  setNewRecord({...newRecord, metric_type: value, unit: metric?.unit || ''});
+                  setNewRecord({...newRecord, record_type: value, unit: metric?.unit || ''});
                 }}>
                   <SelectTrigger>
                     <SelectValue />

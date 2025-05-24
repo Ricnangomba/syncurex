@@ -20,7 +20,6 @@ interface Appointment {
   appointment_time: string;
   location?: string;
   notes?: string;
-  status: string;
   created_at: string;
 }
 
@@ -75,8 +74,7 @@ const Appointments = () => {
           appointment_date: newAppt.appointment_date,
           appointment_time: newAppt.appointment_time,
           location: newAppt.location,
-          notes: newAppt.notes,
-          status: 'scheduled'
+          notes: newAppt.notes
         }]);
 
       if (error) throw error;

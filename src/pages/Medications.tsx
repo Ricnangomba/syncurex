@@ -19,6 +19,7 @@ interface Medication {
   instructions?: string;
   is_active: boolean;
   created_at: string;
+  start_date: string;
 }
 
 const Medications = () => {
@@ -30,7 +31,8 @@ const Medications = () => {
     name: '',
     dosage: '',
     frequency: 'once_daily',
-    instructions: ''
+    instructions: '',
+    start_date: new Date().toISOString().split('T')[0]
   });
 
   useEffect(() => {
@@ -69,12 +71,19 @@ const Medications = () => {
           dosage: newMed.dosage,
           frequency: newMed.frequency,
           instructions: newMed.instructions,
+          start_date: newMed.start_date,
           is_active: true
         }]);
 
       if (error) throw error;
       
-      setNewMed({ name: '', dosage: '', frequency: 'once_daily', instructions: '' });
+      setNewMed({ 
+        name: '', 
+        dosage: '', 
+        frequency: 'once_daily', 
+        instructions: '',
+        start_date: new Date().toISOString().split('T')[0]
+      });
       setIsAddingMed(false);
       fetchMedications();
     } catch (error) {
@@ -155,6 +164,15 @@ const Medications = () => {
                     <SelectItem value="as_needed">As needed</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div>
+                <Label htmlFor="start_date">Start Date</Label>
+                <Input
+                  id="start_date"
+                  type="date"
+                  value={newMed.start_date}
+                  onChange={(e) => setNewMed({...newMed, start_date: e.target.value})}
+                />
               </div>
               <div>
                 <Label htmlFor="instructions">Instructions (optional)</Label>
