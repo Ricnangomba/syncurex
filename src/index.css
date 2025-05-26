@@ -14,84 +14,92 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    /* Custom colors based on your palette */
-    --primary: 232 98% 66%; /* #546afe */
+    /* Updated color palette */
+    --primary: 178 100% 32%; /* #00a398 */
     --primary-foreground: 0 0% 98%;
 
-    /* Coral secondary */
-    --secondary: 0 70% 72%; /* #fe7271 */
+    /* Purple secondary */
+    --secondary: 294 34% 46%; /* #9b5395 */
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 232 15% 96%;
-    --muted-foreground: 232 8% 46%;
+    --muted: 178 15% 96%;
+    --muted-foreground: 178 8% 46%;
 
-    /* Gold accent */
-    --accent: 39 85% 69%; /* #efb673 */
-    --accent-foreground: 39 15% 15%;
+    /* Red accent */
+    --accent: 11 81% 54%; /* #e54629 */
+    --accent-foreground: 0 0% 98%;
 
-    /* Harmonious destructive using secondary as base */
-    --destructive: 0 85% 65%;
+    /* Orange complimentary */
+    --complimentary: 36 94% 59%; /* #f9a437 */
+    --complimentary-foreground: 36 15% 15%;
+
+    /* Harmonious destructive using accent as base */
+    --destructive: 11 85% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 232 20% 91%;
-    --input: 232 20% 91%;
-    --ring: 232 98% 66%;
+    --border: 178 20% 91%;
+    --input: 178 20% 91%;
+    --ring: 178 100% 32%;
 
     --radius: 0.5rem;
 
     /* Sidebar colors with primary theme */
-    --sidebar-background: 232 20% 98%;
-    --sidebar-foreground: 232 50% 20%;
-    --sidebar-primary: 232 98% 66%;
+    --sidebar-background: 178 20% 98%;
+    --sidebar-foreground: 178 50% 20%;
+    --sidebar-primary: 178 100% 32%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 232 15% 95%;
-    --sidebar-accent-foreground: 232 50% 20%;
-    --sidebar-border: 232 15% 88%;
-    --sidebar-ring: 232 98% 66%;
+    --sidebar-accent: 178 15% 95%;
+    --sidebar-accent-foreground: 178 50% 20%;
+    --sidebar-border: 178 15% 88%;
+    --sidebar-ring: 178 100% 32%;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
-    --foreground: 232 15% 98%;
+    --foreground: 178 15% 98%;
 
     --card: 222.2 84% 4.9%;
-    --card-foreground: 232 15% 98%;
+    --card-foreground: 178 15% 98%;
 
     --popover: 222.2 84% 4.9%;
-    --popover-foreground: 232 15% 98%;
+    --popover-foreground: 178 15% 98%;
 
     /* Primary in dark mode - slightly brighter */
-    --primary: 232 98% 72%;
+    --primary: 178 100% 38%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
     /* Secondary in dark mode - slightly muted */
-    --secondary: 0 70% 58%;
-    --secondary-foreground: 232 15% 98%;
+    --secondary: 294 34% 52%;
+    --secondary-foreground: 178 15% 98%;
 
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 232 15% 65%;
+    --muted-foreground: 178 15% 65%;
 
-    /* Accent in dark mode - warmer tone */
-    --accent: 39 85% 58%;
-    --accent-foreground: 232 15% 98%;
+    /* Accent in dark mode - slightly muted */
+    --accent: 11 81% 58%;
+    --accent-foreground: 178 15% 98%;
+
+    /* Complimentary in dark mode */
+    --complimentary: 36 94% 55%;
+    --complimentary-foreground: 178 15% 98%;
 
     /* Destructive in dark mode */
-    --destructive: 0 62.8% 35%;
-    --destructive-foreground: 232 15% 98%;
+    --destructive: 11 62.8% 45%;
+    --destructive-foreground: 178 15% 98%;
 
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 232 98% 72%;
+    --ring: 178 100% 38%;
     
     /* Sidebar colors in dark mode */
     --sidebar-background: 215 28% 17%;
-    --sidebar-foreground: 232 15% 98%;
-    --sidebar-primary: 232 98% 72%;
+    --sidebar-foreground: 178 15% 98%;
+    --sidebar-primary: 178 100% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 215 25% 22%;
-    --sidebar-accent-foreground: 232 15% 98%;
+    --sidebar-accent-foreground: 178 15% 98%;
     --sidebar-border: 215 25% 25%;
-    --sidebar-ring: 232 98% 75%;
+    --sidebar-ring: 178 100% 42%;
   }
 }
 
@@ -118,9 +126,13 @@
   .gradient-accent {
     @apply bg-gradient-to-br from-accent to-accent/80;
   }
+
+  .gradient-complimentary {
+    @apply bg-gradient-to-br from-complimentary to-complimentary/80;
+  }
   
   .gradient-hero {
-    @apply bg-gradient-to-br from-primary/10 via-accent/10 to-secondary/10;
+    @apply bg-gradient-to-br from-primary/10 via-complimentary/10 to-secondary/10;
   }
   
   /* Custom hover effects */
@@ -134,6 +146,11 @@
   
   /* Text gradient effects */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary via-accent to-complimentary bg-clip-text text-transparent;
+  }
+
+  /* Multi-color gradient */
+  .text-gradient-full {
+    @apply bg-gradient-to-r from-primary via-secondary via-accent to-complimentary bg-clip-text text-transparent;
   }
 }

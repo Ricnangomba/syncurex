@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -43,6 +44,10 @@ export default {
 				accent: {
 					DEFAULT: 'hsl(var(--accent))',
 					foreground: 'hsl(var(--accent-foreground))'
+				},
+				complimentary: {
+					DEFAULT: 'hsl(var(--complimentary))',
+					foreground: 'hsl(var(--complimentary-foreground))'
 				},
 				popover: {
 					DEFAULT: 'hsl(var(--popover))',

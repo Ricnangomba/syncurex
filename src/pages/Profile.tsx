@@ -34,8 +34,13 @@ const Profile = () => {
   }, [user]);
 
   const fetchProfile = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log('No user found, cannot fetch profile');
+      setIsLoading(false);
+      return;
+    }
     
+    console.log('Fetching profile for user:', user.id);
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -44,37 +49,59 @@ const Profile = () => {
         .eq('id', user.id)
         .single();
 
-      if (error && error.code !== 'PGRST116') throw error;
+      console.log('Profile fetch result:', { data, error });
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching profile:', error);
+        throw error;
+      }
       
       if (data) {
+        console.log('Profile data found:', data);
         setProfile(data);
         setEditedProfile(data);
       } else {
+        console.log('No profile found, creating new profile object');
         // Create a new profile if it doesn't exist
         const newProfile = { id: user.id };
         setProfile(newProfile);
         setEditedProfile(newProfile);
       }
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error('Error in fetchProfile:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
   const saveProfile = async () => {
-    if (!user || !editedProfile) return;
+    if (!user || !editedProfile) {
+      console.log('Cannot save: no user or edited profile');
+      return;
+    }
+
+    console.log('Attempting to save profile:', editedProfile);
+    console.log('Current user:', user);
 
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('med_profiles')
-        .upsert([editedProfile]);
+        .upsert([editedProfile], { 
+          onConflict: 'id',
+          ignoreDuplicates: false 
+        })
+        .select();
 
-      if (error) throw error;
+      console.log('Save profile result:', { data, error });
+
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
       
+      console.log('Profile saved successfully:', data);
       setProfile(editedProfile);
       setIsEditing(false);
-      console.log('Profile saved successfully');
     } catch (error) {
       console.error('Error saving profile:', error);
     }
@@ -119,7 +146,7 @@ const Profile = () => {
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Profile</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-gradient">Profile</h1>
           <p className="text-gray-500 mt-1">Manage your personal and medical information</p>
         </div>
         {isEditing ? (
@@ -128,13 +155,13 @@ const Profile = () => {
               <X className="h-4 w-4 mr-2" />
               Cancel
             </Button>
-            <Button onClick={saveProfile} className="bg-primary hover:bg-primary/90 text-white">
+            <Button onClick={saveProfile} className="gradient-primary text-white button-glow">
               <Save className="h-4 w-4 mr-2" />
               Save Changes
             </Button>
           </div>
         ) : (
-          <Button onClick={() => setIsEditing(true)} className="bg-primary hover:bg-primary/90 text-white">
+          <Button onClick={() => setIsEditing(true)} className="gradient-primary text-white button-glow">
             <Edit2 className="h-4 w-4 mr-2" />
             Edit Profile
           </Button>
@@ -143,11 +170,11 @@ const Profile = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <Card>
+          <Card className="card-hover">
             <CardHeader className="text-center">
               <Avatar className="w-24 h-24 mx-auto mb-4">
                 <AvatarImage src="" />
-                <AvatarFallback className="text-2xl bg-primary text-white">
+                <AvatarFallback className="text-2xl gradient-secondary text-white">
                   {getInitials()}
                 </AvatarFallback>
               </Avatar>
@@ -166,7 +193,7 @@ const Profile = () => {
         </div>
 
         <div className="lg:col-span-2 space-y-6">
-          <Card>
+          <Card className="card-hover">
             <CardHeader>
               <CardTitle className="text-primary">Personal Information</CardTitle>
             </CardHeader>
@@ -261,9 +288,9 @@ const Profile = () => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="card-hover">
             <CardHeader>
-              <CardTitle className="text-primary">Medical Information</CardTitle>
+              <CardTitle className="text-secondary">Medical Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>

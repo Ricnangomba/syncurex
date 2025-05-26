@@ -39,8 +39,13 @@ const Appointments = () => {
   }, [user]);
 
   const fetchAppointments = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log('No user found, cannot fetch appointments');
+      setIsLoading(false);
+      return;
+    }
     
+    console.log('Fetching appointments for user:', user.id);
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -49,32 +54,54 @@ const Appointments = () => {
         .eq('user_id', user.id)
         .order('appointment_date', { ascending: true });
 
-      if (error) throw error;
+      console.log('Appointments fetch result:', { data, error });
+
+      if (error) {
+        console.error('Error fetching appointments:', error);
+        throw error;
+      }
       setAppointments(data || []);
     } catch (error) {
-      console.error('Error fetching appointments:', error);
+      console.error('Error in fetchAppointments:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
   const addAppointment = async () => {
-    if (!user || !newAppt.title || !newAppt.appointment_date || !newAppt.appointment_time) return;
+    if (!user || !newAppt.title || !newAppt.appointment_date || !newAppt.appointment_time) {
+      console.log('Cannot add appointment: missing required fields or user');
+      return;
+    }
+
+    console.log('Adding appointment:', newAppt);
+    console.log('Current user:', user);
 
     try {
-      const { error } = await supabase
-        .from('appointments')
-        .insert([{
-          user_id: user.id,
-          title: newAppt.title,
-          appointment_date: newAppt.appointment_date,
-          appointment_time: newAppt.appointment_time,
-          location: newAppt.location,
-          notes: newAppt.notes
-        }]);
+      const appointmentData = {
+        user_id: user.id,
+        title: newAppt.title,
+        appointment_date: newAppt.appointment_date,
+        appointment_time: newAppt.appointment_time,
+        location: newAppt.location || null,
+        notes: newAppt.notes || null
+      };
 
-      if (error) throw error;
+      console.log('Appointment data to insert:', appointmentData);
+
+      const { data, error } = await supabase
+        .from('appointments')
+        .insert([appointmentData])
+        .select();
+
+      console.log('Add appointment result:', { data, error });
+
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
       
+      console.log('Appointment added successfully:', data);
       setNewAppt({
         title: '',
         appointment_date: '',
@@ -84,7 +111,6 @@ const Appointments = () => {
       });
       setIsAddingAppt(false);
       fetchAppointments();
-      console.log('Appointment added successfully');
     } catch (error) {
       console.error('Error adding appointment:', error);
     }
@@ -118,12 +144,12 @@ const Appointments = () => {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Appointments</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-gradient">Appointments</h1>
           <p className="text-gray-500 mt-1">Schedule and manage your medical appointments</p>
         </div>
         <Dialog open={isAddingAppt} onOpenChange={setIsAddingAppt}>
           <DialogTrigger asChild>
-            <Button className="bg-secondary hover:bg-secondary/90 text-white">
+            <Button className="gradient-accent text-white button-glow">
               <Plus className="h-4 w-4 mr-2" />
               Schedule Appointment
             </Button>
@@ -184,7 +210,7 @@ const Appointments = () => {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsAddingAppt(false)}>Cancel</Button>
-              <Button onClick={addAppointment} className="bg-secondary hover:bg-secondary/90 text-white">Schedule</Button>
+              <Button onClick={addAppointment} className="gradient-accent text-white button-glow">Schedule</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -192,11 +218,11 @@ const Appointments = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {appointments.map((appt) => (
-          <Card key={appt.id} className={`hover:shadow-lg transition-all duration-300 ${isUpcoming(appt.appointment_date) ? 'border-secondary/20' : 'border-gray-200'}`}>
+          <Card key={appt.id} className={`card-hover ${isUpcoming(appt.appointment_date) ? 'border-primary/20' : 'border-gray-200'}`}>
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center">
-                  <div className="w-10 h-10 bg-gradient-to-br from-secondary to-secondary/80 rounded-lg flex items-center justify-center mr-3">
+                  <div className="w-10 h-10 gradient-secondary rounded-lg flex items-center justify-center mr-3">
                     <Calendar className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -238,7 +264,7 @@ const Appointments = () => {
           <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-xl font-medium text-gray-900 mb-2">No appointments scheduled</h3>
           <p className="text-gray-500 mb-6">Start by scheduling your first appointment</p>
-          <Button onClick={() => setIsAddingAppt(true)} className="bg-secondary hover:bg-secondary/90 text-white">
+          <Button onClick={() => setIsAddingAppt(true)} className="gradient-accent text-white button-glow">
             <Plus className="h-4 w-4 mr-2" />
             Schedule Appointment
           </Button>
