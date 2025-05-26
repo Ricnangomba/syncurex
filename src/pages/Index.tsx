@@ -120,7 +120,7 @@ const Index = () => {
           </div>
 
           <div className="mt-12 text-center text-gray-400 text-sm">
-            <p>&copy; {new Date().getFullYear()} MedPal. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} MedPal. All rights reserved.Developed by Jertine Technology</p>
           </div>
         </footer>
       </div>
