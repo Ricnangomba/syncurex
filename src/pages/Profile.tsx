@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -196,19 +197,38 @@ const Profile = () => {
   };
 
   const handleQRCodeScan = (data: string) => {
+    console.log('QR Code scanned:', data);
+    
     try {
-      // Try to parse as JSON for medical data
+      // Try to parse as JSON for structured data
       const parsedData = JSON.parse(data);
-      if (parsedData.hospital_patient_number) {
+      console.log('Parsed QR data:', parsedData);
+      
+      if (parsedData.type === 'patient_id' && parsedData.hospital_patient_number) {
         setEditedProfile({
           ...editedProfile!,
           hospital_patient_number: parsedData.hospital_patient_number
         });
+        toast({
+          title: "QR Code Scanned",
+          description: "Patient number imported from QR code",
+        });
+      } else if (parsedData.type === 'medication') {
+        // Handle medication QR codes - could redirect to medications page
+        toast({
+          title: "QR Code Scanned",
+          description: "Medication data detected. Please add it in the Medications section.",
+        });
+      } else if (parsedData.hospital_patient_number) {
+        setEditedProfile({
+          ...editedProfile!,
+          hospital_patient_number: parsedData.hospital_patient_number
+        });
+        toast({
+          title: "QR Code Scanned",
+          description: "Data imported from QR code",
+        });
       }
-      toast({
-        title: "QR Code Scanned",
-        description: "Data imported from QR code",
-      });
     } catch {
       // If not JSON, treat as plain text (could be patient number)
       setEditedProfile({
@@ -294,7 +314,7 @@ const Profile = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle>QR Code Scanner</CardTitle>
-            <CardDescription>Scan a QR code to import patient information</CardDescription>
+            <CardDescription>Scan a QR code to import patient or medical information</CardDescription>
           </CardHeader>
           <CardContent>
             <QRCodeScanner
