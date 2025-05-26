@@ -14,84 +14,84 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    /* Custom medical theme colors */
-    --primary: 261 91% 51%; /* #570df6 */
+    /* Custom colors based on your palette */
+    --primary: 232 98% 66%; /* #546afe */
     --primary-foreground: 0 0% 98%;
 
     /* Coral secondary */
     --secondary: 0 70% 72%; /* #fe7271 */
-    --secondary-foreground: 0 0% 20%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 261 20% 96%;
-    --muted-foreground: 261 10% 46%;
+    --muted: 232 15% 96%;
+    --muted-foreground: 232 8% 46%;
 
     /* Gold accent */
     --accent: 39 85% 69%; /* #efb673 */
-    --accent-foreground: 39 50% 20%;
+    --accent-foreground: 39 15% 15%;
 
-    /* Warning/Alert red */
-    --destructive: 0 84.2% 60.2%;
+    /* Harmonious destructive using secondary as base */
+    --destructive: 0 85% 65%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 261 20% 91%;
-    --input: 261 20% 91%;
-    --ring: 261 91% 51%;
+    --border: 232 20% 91%;
+    --input: 232 20% 91%;
+    --ring: 232 98% 66%;
 
     --radius: 0.5rem;
 
-    /* Sidebar colors */
-    --sidebar-background: 261 20% 98%;
-    --sidebar-foreground: 261 50% 20%;
-    --sidebar-primary: 261 91% 51%;
+    /* Sidebar colors with primary theme */
+    --sidebar-background: 232 20% 98%;
+    --sidebar-foreground: 232 50% 20%;
+    --sidebar-primary: 232 98% 66%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 261 20% 95%;
-    --sidebar-accent-foreground: 261 50% 20%;
-    --sidebar-border: 261 20% 90%;
-    --sidebar-ring: 261 91% 51%;
+    --sidebar-accent: 232 15% 95%;
+    --sidebar-accent-foreground: 232 50% 20%;
+    --sidebar-border: 232 15% 88%;
+    --sidebar-ring: 232 98% 66%;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
-    --foreground: 261 20% 98%;
+    --foreground: 232 15% 98%;
 
     --card: 222.2 84% 4.9%;
-    --card-foreground: 261 20% 98%;
+    --card-foreground: 232 15% 98%;
 
     --popover: 222.2 84% 4.9%;
-    --popover-foreground: 261 20% 98%;
+    --popover-foreground: 232 15% 98%;
 
-    /* Purple primary in dark mode */
-    --primary: 261 91% 65%;
+    /* Primary in dark mode - slightly brighter */
+    --primary: 232 98% 72%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
-    /* Coral secondary in dark mode */
-    --secondary: 0 70% 55%;
-    --secondary-foreground: 261 20% 98%;
+    /* Secondary in dark mode - slightly muted */
+    --secondary: 0 70% 58%;
+    --secondary-foreground: 232 15% 98%;
 
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 261 20% 65%;
+    --muted-foreground: 232 15% 65%;
 
-    /* Gold accent in dark mode */
-    --accent: 39 85% 55%;
-    --accent-foreground: 261 20% 98%;
+    /* Accent in dark mode - warmer tone */
+    --accent: 39 85% 58%;
+    --accent-foreground: 232 15% 98%;
 
-    /* Warning/Alert red in dark mode */
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 261 20% 98%;
+    /* Destructive in dark mode */
+    --destructive: 0 62.8% 35%;
+    --destructive-foreground: 232 15% 98%;
 
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 261 91% 65%;
+    --ring: 232 98% 72%;
     
     /* Sidebar colors in dark mode */
     --sidebar-background: 215 28% 17%;
-    --sidebar-foreground: 261 20% 98%;
-    --sidebar-primary: 261 91% 65%;
+    --sidebar-foreground: 232 15% 98%;
+    --sidebar-primary: 232 98% 72%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 215 25% 22%;
-    --sidebar-accent-foreground: 261 20% 98%;
+    --sidebar-accent-foreground: 232 15% 98%;
     --sidebar-border: 215 25% 25%;
-    --sidebar-ring: 261 91% 70%;
+    --sidebar-ring: 232 98% 75%;
   }
 }
 
@@ -102,5 +102,38 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* Gradient backgrounds using your color palette */
+  .gradient-primary {
+    @apply bg-gradient-to-br from-primary to-primary/80;
+  }
+  
+  .gradient-secondary {
+    @apply bg-gradient-to-br from-secondary to-secondary/80;
+  }
+  
+  .gradient-accent {
+    @apply bg-gradient-to-br from-accent to-accent/80;
+  }
+  
+  .gradient-hero {
+    @apply bg-gradient-to-br from-primary/10 via-accent/10 to-secondary/10;
+  }
+  
+  /* Custom hover effects */
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1;
+  }
+  
+  .button-glow {
+    @apply transition-all duration-300 hover:shadow-lg hover:shadow-primary/25;
+  }
+  
+  /* Text gradient effects */
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent;
   }
 }
