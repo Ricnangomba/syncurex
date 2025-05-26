@@ -105,8 +105,11 @@ export type Database = {
           first_name: string | null
           gender: string | null
           height: number | null
+          hospital_patient_number: string | null
           id: string
           last_name: string | null
+          phone_number: string | null
+          profile_picture_url: string | null
           weight: number | null
         }
         Insert: {
@@ -117,8 +120,11 @@ export type Database = {
           first_name?: string | null
           gender?: string | null
           height?: number | null
+          hospital_patient_number?: string | null
           id: string
           last_name?: string | null
+          phone_number?: string | null
+          profile_picture_url?: string | null
           weight?: number | null
         }
         Update: {
@@ -129,8 +135,11 @@ export type Database = {
           first_name?: string | null
           gender?: string | null
           height?: number | null
+          hospital_patient_number?: string | null
           id?: string
           last_name?: string | null
+          phone_number?: string | null
+          profile_picture_url?: string | null
           weight?: number | null
         }
         Relationships: []
