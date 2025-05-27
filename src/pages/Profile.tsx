@@ -170,25 +170,7 @@ const Profile = () => {
       
       console.log('Uploading file with name:', fileName);
 
-      // First, try to create the bucket if it doesn't exist
-      const { data: buckets } = await supabase.storage.listBuckets();
-      const bucketExists = buckets?.some(bucket => bucket.name === 'profile-pictures');
-      
-      if (!bucketExists) {
-        console.log('Creating profile-pictures bucket');
-        const { error: bucketError } = await supabase.storage.createBucket('profile-pictures', {
-          public: true,
-          allowedMimeTypes: ['image/*'],
-          fileSizeLimit: 5242880 // 5MB
-        });
-        
-        if (bucketError) {
-          console.error('Error creating bucket:', bucketError);
-          throw new Error('Failed to create storage bucket');
-        }
-      }
-
-      // Upload the file
+      // Upload the file to the existing bucket
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('profile-pictures')
         .upload(fileName, file, { 
