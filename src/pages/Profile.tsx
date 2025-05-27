@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -156,39 +155,78 @@ const Profile = () => {
 
   const handleProfilePictureUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file || !user) return;
+    if (!file || !user) {
+      console.log('No file selected or no user');
+      return;
+    }
 
+    console.log('Starting profile picture upload for file:', file.name);
     setIsUploading(true);
+    
     try {
+      // Create a unique filename
       const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}.${fileExt}`;
+      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+      
+      console.log('Uploading file with name:', fileName);
 
-      const { error: uploadError } = await supabase.storage
+      // First, try to create the bucket if it doesn't exist
+      const { data: buckets } = await supabase.storage.listBuckets();
+      const bucketExists = buckets?.some(bucket => bucket.name === 'profile-pictures');
+      
+      if (!bucketExists) {
+        console.log('Creating profile-pictures bucket');
+        const { error: bucketError } = await supabase.storage.createBucket('profile-pictures', {
+          public: true,
+          allowedMimeTypes: ['image/*'],
+          fileSizeLimit: 5242880 // 5MB
+        });
+        
+        if (bucketError) {
+          console.error('Error creating bucket:', bucketError);
+          throw new Error('Failed to create storage bucket');
+        }
+      }
+
+      // Upload the file
+      const { data: uploadData, error: uploadError } = await supabase.storage
         .from('profile-pictures')
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, { 
+          cacheControl: '3600',
+          upsert: false 
+        });
+
+      console.log('Upload result:', { uploadData, uploadError });
 
       if (uploadError) {
+        console.error('Upload error:', uploadError);
         throw uploadError;
       }
 
-      const { data: { publicUrl } } = supabase.storage
+      // Get the public URL
+      const { data: urlData } = supabase.storage
         .from('profile-pictures')
         .getPublicUrl(fileName);
 
+      console.log('Public URL:', urlData.publicUrl);
+
+      if (!editedProfile) return;
+
+      // Update the profile with the new image URL
       setEditedProfile({
-        ...editedProfile!,
-        profile_picture_url: publicUrl
+        ...editedProfile,
+        profile_picture_url: urlData.publicUrl
       });
 
       toast({
         title: "Success",
         description: "Profile picture uploaded successfully",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading profile picture:', error);
       toast({
         title: "Error",
-        description: "Failed to upload profile picture",
+        description: error.message || "Failed to upload profile picture",
         variant: "destructive"
       });
     } finally {
@@ -340,7 +378,11 @@ const Profile = () => {
                   <div className="absolute bottom-0 right-0">
                     <label htmlFor="profile-picture" className="cursor-pointer">
                       <div className="bg-primary text-white p-2 rounded-full hover:bg-primary/80">
-                        <Upload className="h-4 w-4" />
+                        {isUploading ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></div>
+                        ) : (
+                          <Upload className="h-4 w-4" />
+                        )}
                       </div>
                     </label>
                     <input
