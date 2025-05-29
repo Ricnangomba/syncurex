@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react";
-import { BrowserMultiFormatReader, NotFoundException } from "@zxing/browser";
+import { BrowserMultiFormatReader } from "@zxing/browser";
 
 export function QRCodeScanner({ onScan }: { onScan: (result: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const codeReaderRef = useRef<BrowserMultiFormatReader>();
 
   useEffect(() => {
+    const codeReader = new BrowserMultiFormatReader();
     let active = true;
-    codeReaderRef.current = new BrowserMultiFormatReader();
 
     let stopStream = () => {
       if (videoRef.current && videoRef.current.srcObject) {
@@ -17,47 +16,34 @@ export function QRCodeScanner({ onScan }: { onScan: (result: string) => void }) 
       }
     };
 
-    codeReaderRef.current
-      .listVideoInputDevices()
-      .then((devices) => {
-        if (devices.length === 0) {
-          console.error("No camera devices found.");
-          return;
+    BrowserMultiFormatReader.listVideoInputDevices()
+      .then((videoInputDevices: MediaDeviceInfo[]) => {
+        if (videoInputDevices.length > 0 && videoRef.current) {
+          codeReader.decodeFromVideoDevice(
+            videoInputDevices[0].deviceId,
+            videoRef.current,
+            (result, err) => {
+              if (result && active) {
+                onScan(result.getText());
+                active = false;
+                stopStream();
+              }
+              if (err && !(err && (err as any).name === "NotFoundException")) {
+                console.error("QR Scan error:", err);
+              }
+            }
+          );
         }
-        codeReaderRef.current?.decodeFromVideoDevice(
-          devices[0].deviceId,
-          videoRef.current!,
-          (result, err) => {
-            if (result && active) {
-              onScan(result.getText());
-              active = false;
-              codeReaderRef.current?.reset();
-              stopStream();
-            }
-            if (err && !(err instanceof NotFoundException)) {
-              console.error("QR Scan error:", err);
-            }
-          }
-        );
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         console.error("Camera error:", err);
       });
 
     return () => {
       active = false;
-      codeReaderRef.current?.reset();
       stopStream();
     };
   }, [onScan]);
 
-  return (
-    <video
-      ref={videoRef}
-      style={{ width: "100%", maxWidth: 400, border: "1px solid #ccc" }}
-      autoPlay
-      playsInline
-      muted
-    />
-  );
+  return <video ref={videoRef} style={{ width: "100%" }} autoPlay playsInline />;
 }
