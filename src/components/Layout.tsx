@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -50,7 +49,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Menu className="h-6 w-6" />
               )}
             </Button>
-            <span className="ml-2 text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+            <span className="ml-2 text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
           <div className="flex items-center space-x-2">
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
@@ -68,7 +67,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         <div className="flex flex-col h-full pt-16 pb-4 px-4">
           <div className="flex items-center mb-10 mt-4">
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
           <nav className="space-y-1 flex-1 overflow-y-auto">
             {navLinks.map((link) => (
@@ -104,7 +103,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
         <div className="flex flex-col flex-grow border-r border-primary/10 bg-white/80 backdrop-blur-md shadow-sm overflow-y-auto">
           <div className="flex items-center justify-center h-16 px-4 border-b border-primary/10">
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
           <div className="flex-grow flex flex-col px-4 py-6">
             <nav className="flex-1 space-y-2">

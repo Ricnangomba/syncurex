@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, Link } from "react-router-dom";
@@ -15,7 +14,7 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
       <div className="container px-4 mx-auto">
         <header className="flex justify-between items-center py-6">
-          <h1 className="text-2xl font-bold text-primary">MedPal</h1>
+          <h1 className="text-2xl font-bold text-primary">Syncurex</h1>
           <div className="space-x-2 sm:space-x-4">
             <Button variant="outline" asChild className="border-primary text-primary hover:bg-primary hover:text-white">
               <Link to="/auth?tab=signin">Sign In</Link>
@@ -32,7 +31,7 @@ const Index = () => {
               Your Smart Medication Management Assistant
             </h2>
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              MedPal helps you track medications, schedule appointments, 
+              Syncurex helps you track medications, schedule appointments, 
               and stay on top of your health with smart reminders and insights.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
@@ -81,7 +80,7 @@ const Index = () => {
         <footer className="py-12 border-t border-gray-200">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-primary">MedPal</h3>
+              <h3 className="text-lg font-semibold mb-4 text-primary">Syncurex</h3>
               <p className="text-gray-500">
                 Your personal medication management assistant designed to help you stay healthy and organized.
               </p>
@@ -120,7 +119,7 @@ const Index = () => {
           </div>
 
           <div className="mt-12 text-center text-gray-400 text-sm">
-            <p>&copy; {new Date().getFullYear()} MedPal. All rights reserved.Developed by Jertine Technology</p>
+            <p>&copy; {new Date().getFullYear()} Syncurex. All rights reserved. Developed by Jertine Technology</p>
           </div>
         </footer>
       </div>
