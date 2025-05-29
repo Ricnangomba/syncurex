@@ -42,6 +42,48 @@ export type Database = {
         }
         Relationships: []
       }
+      health_data_sources: {
+        Row: {
+          access_token: string | null
+          created_at: string
+          id: string
+          is_connected: boolean
+          last_sync_at: string | null
+          refresh_token: string | null
+          source_name: string
+          source_type: string
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token?: string | null
+          created_at?: string
+          id?: string
+          is_connected?: boolean
+          last_sync_at?: string | null
+          refresh_token?: string | null
+          source_name: string
+          source_type: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string | null
+          created_at?: string
+          id?: string
+          is_connected?: boolean
+          last_sync_at?: string | null
+          refresh_token?: string | null
+          source_name?: string
+          source_type?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       health_records: {
         Row: {
           id: string
@@ -262,6 +304,53 @@ export type Database = {
             columns: ["search_id"]
             isOneToOne: false
             referencedRelation: "searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synced_health_data: {
+        Row: {
+          created_at: string
+          data_type: string
+          id: string
+          raw_data: Json | null
+          recorded_at: string
+          source_id: string
+          synced_at: string
+          unit: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          data_type: string
+          id?: string
+          raw_data?: Json | null
+          recorded_at: string
+          source_id: string
+          synced_at?: string
+          unit: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          data_type?: string
+          id?: string
+          raw_data?: Json | null
+          recorded_at?: string
+          source_id?: string
+          synced_at?: string
+          unit?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synced_health_data_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "health_data_sources"
             referencedColumns: ["id"]
           },
         ]

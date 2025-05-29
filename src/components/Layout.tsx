@@ -25,36 +25,44 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
 
   const navLinks = [
-    { name: 'Dashboard', path: '/dashboard', icon: <Home className="mr-2 h-5 w-5" /> },
-    { name: 'Medications', path: '/medications', icon: <Pill className="mr-2 h-5 w-5" /> },
-    { name: 'Appointments', path: '/appointments', icon: <CalendarDays className="mr-2 h-5 w-5" /> },
-    { name: 'Health Tracker', path: '/health-tracker', icon: <LineChart className="mr-2 h-5 w-5" /> },
-    { name: 'Profile', path: '/profile', icon: <User className="mr-2 h-5 w-5" /> },
+    { name: 'Dashboard', path: '/dashboard', icon: <Home className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
+    { name: 'Medications', path: '/medications', icon: <Pill className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
+    { name: 'Appointments', path: '/appointments', icon: <CalendarDays className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
+    { name: 'Health Tracker', path: '/health-tracker', icon: <LineChart className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
+    { name: 'Profile', path: '/profile', icon: <User className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
   ];
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
-      {/* Mobile sidebar toggle */}
-      <div className="fixed top-0 left-0 z-40 w-full bg-white/80 backdrop-blur-md shadow-sm md:hidden border-b border-primary/10">
-        <div className="flex items-center justify-between px-4 py-3">
+      {/* Mobile sidebar overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-20 bg-black/50 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      {/* Mobile header */}
+      <div className="fixed top-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md shadow-sm md:hidden border-b border-primary/10">
+        <div className="flex items-center justify-between px-3 py-2.5">
           <div className="flex items-center">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="text-primary hover:bg-primary/10"
+              className="text-primary hover:bg-primary/10 h-8 w-8"
             >
               {isSidebarOpen ? (
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5" />
               ) : (
-                <Menu className="h-6 w-6" />
+                <Menu className="h-5 w-5" />
               )}
             </Button>
-            <span className="ml-2 text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+            <span className="ml-2 text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
-              <Bell className="h-5 w-5" />
+          <div className="flex items-center space-x-1">
+            <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 h-8 w-8">
+              <Bell className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -62,20 +70,20 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed inset-0 z-30 transform bg-white/95 backdrop-blur-md transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 transform bg-white/95 backdrop-blur-md transition-transform duration-300 ease-in-out md:hidden ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex flex-col h-full pt-16 pb-4 px-4">
-          <div className="flex items-center mb-10 mt-4">
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+        <div className="flex flex-col h-full pt-14 pb-4 px-3">
+          <div className="flex items-center mb-8 mt-2 px-2">
+            <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
           <nav className="space-y-1 flex-1 overflow-y-auto">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 ${
+                className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                   location.pathname === link.path
                     ? 'bg-gradient-to-r from-primary/20 to-secondary/10 text-primary font-semibold border border-primary/20'
                     : 'text-gray-600 hover:bg-primary/10 hover:text-primary'
@@ -87,9 +95,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               </Link>
             ))}
           </nav>
-          <div className="mt-4">
+          <div className="mt-4 px-2">
             <Button 
               variant="outline"
+              size="sm"
               className="flex w-full items-center border-primary text-primary hover:bg-primary hover:text-white transition-all duration-200" 
               onClick={() => signOut()}
             >
@@ -104,7 +113,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
         <div className="flex flex-col flex-grow border-r border-primary/10 bg-white/80 backdrop-blur-md shadow-sm overflow-y-auto">
           <div className="flex items-center justify-center h-16 px-4 border-b border-primary/10">
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">MedPal</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
           </div>
           <div className="flex-grow flex flex-col px-4 py-6">
             <nav className="flex-1 space-y-2">
@@ -138,8 +147,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-col flex-1 md:ml-64 pt-16 md:pt-0">
-        {children}
+      <div className="flex flex-col flex-1 md:ml-64 pt-14 md:pt-0 min-h-screen">
+        <div className="flex-1">
+          {children}
+        </div>
       </div>
     </div>
   );

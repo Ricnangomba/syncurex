@@ -6,10 +6,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Activity, Plus, TrendingUp, Heart, Thermometer, Weight } from 'lucide-react';
+import { Activity, Plus, TrendingUp, Heart, Thermometer, Weight, Smartphone } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import HealthDataSync from '@/components/health/HealthDataSync';
 
 interface HealthRecord {
   id: string;
@@ -20,9 +22,19 @@ interface HealthRecord {
   notes?: string;
 }
 
+interface SyncedHealthData {
+  id: string;
+  data_type: string;
+  value: number;
+  unit: string;
+  recorded_at: string;
+  source_id: string;
+}
+
 const HealthTracker = () => {
   const { user } = useAuth();
   const [healthRecords, setHealthRecords] = useState<HealthRecord[]>([]);
+  const [syncedData, setSyncedData] = useState<SyncedHealthData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingRecord, setIsAddingRecord] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState('blood_pressure');
@@ -38,27 +50,40 @@ const HealthTracker = () => {
     { value: 'weight', label: 'Weight', unit: 'lbs', icon: Weight },
     { value: 'temperature', label: 'Temperature', unit: '°F', icon: Thermometer },
     { value: 'heart_rate', label: 'Heart Rate', unit: 'bpm', icon: Activity },
+    { value: 'steps', label: 'Steps', unit: 'steps', icon: Activity },
   ];
 
   useEffect(() => {
-    fetchHealthRecords();
+    fetchHealthData();
   }, [user]);
 
-  const fetchHealthRecords = async () => {
+  const fetchHealthData = async () => {
     if (!user) return;
     
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
+      // Fetch manual health records
+      const { data: records, error: recordsError } = await supabase
         .from('health_records')
         .select('*')
         .eq('user_id', user.id)
         .order('recorded_at', { ascending: false });
 
-      if (error) throw error;
-      setHealthRecords(data || []);
+      if (recordsError) throw recordsError;
+
+      // Fetch synced health data
+      const { data: synced, error: syncedError } = await supabase
+        .from('synced_health_data')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('recorded_at', { ascending: false });
+
+      if (syncedError) throw syncedError;
+
+      setHealthRecords(records || []);
+      setSyncedData(synced || []);
     } catch (error) {
-      console.error('Error fetching health records:', error);
+      console.error('Error fetching health data:', error);
     } finally {
       setIsLoading(false);
     }
@@ -88,26 +113,50 @@ const HealthTracker = () => {
         notes: ''
       });
       setIsAddingRecord(false);
-      fetchHealthRecords();
+      fetchHealthData();
     } catch (error) {
       console.error('Error adding health record:', error);
     }
   };
 
-  const getChartData = (recordType: string) => {
-    return healthRecords
+  const getCombinedChartData = (recordType: string) => {
+    // Combine manual records and synced data
+    const manualData = healthRecords
       .filter(record => record.record_type === recordType)
-      .slice(0, 10)
-      .reverse()
       .map(record => ({
         date: new Date(record.recorded_at).toLocaleDateString(),
-        value: parseFloat(record.value)
+        value: parseFloat(record.value),
+        source: 'manual'
       }));
+
+    const syncedDataFiltered = syncedData
+      .filter(data => data.data_type === recordType)
+      .map(data => ({
+        date: new Date(data.recorded_at).toLocaleDateString(),
+        value: data.value,
+        source: 'synced'
+      }));
+
+    return [...manualData, ...syncedDataFiltered]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(-10); // Last 10 readings
   };
 
   const getLatestValue = (recordType: string) => {
-    const latest = healthRecords.find(record => record.record_type === recordType);
-    return latest ? latest.value : null;
+    const manualLatest = healthRecords.find(record => record.record_type === recordType);
+    const syncedLatest = syncedData.find(data => data.data_type === recordType);
+    
+    if (!manualLatest && !syncedLatest) return null;
+    
+    // Return the most recent between manual and synced
+    const manualTime = manualLatest ? new Date(manualLatest.recorded_at).getTime() : 0;
+    const syncedTime = syncedLatest ? new Date(syncedLatest.recorded_at).getTime() : 0;
+    
+    if (manualTime > syncedTime) {
+      return manualLatest?.value;
+    } else {
+      return syncedLatest?.value.toString();
+    }
   };
 
   if (isLoading) {
@@ -135,7 +184,7 @@ const HealthTracker = () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Add Health Record</DialogTitle>
-              <DialogDescription>Record a new health metric</DialogDescription>
+              <DialogDescription>Record a new health metric manually</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
@@ -190,75 +239,93 @@ const HealthTracker = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {metricTypes.map((metric) => {
-          const Icon = metric.icon;
-          const latestValue = getLatestValue(metric.value);
-          
-          return (
-            <Card key={metric.value} className="hover:shadow-lg transition-all duration-300 border border-accent/10 hover:border-accent/20">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
-                    <Icon className="w-4 h-4 text-white" />
-                  </div>
-                  <TrendingUp className="h-4 w-4 text-accent" />
-                </div>
-                <CardTitle className="text-sm font-medium text-gray-600">{metric.label}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-primary">
-                  {latestValue ? `${latestValue} ${metric.unit}` : 'No data'}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="sync">
+            <Smartphone className="w-4 h-4 mr-2" />
+            Device Sync
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {metricTypes.map((metric) => {
-          const chartData = getChartData(metric.value);
-          
-          if (chartData.length === 0) return null;
-          
-          return (
-            <Card key={`chart-${metric.value}`} className="hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <CardTitle className="text-lg text-primary">{metric.label} Trend</CardTitle>
-                <CardDescription>Last 10 readings</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line 
-                      type="monotone" 
-                      dataKey="value" 
-                      stroke="#efb673" 
-                      strokeWidth={2}
-                      dot={{ fill: '#efb673' }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {metricTypes.map((metric) => {
+              const Icon = metric.icon;
+              const latestValue = getLatestValue(metric.value);
+              
+              return (
+                <Card key={metric.value} className="hover:shadow-lg transition-all duration-300 border border-accent/10 hover:border-accent/20">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <div className="w-8 h-8 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+                        <Icon className="w-4 h-4 text-white" />
+                      </div>
+                      <TrendingUp className="h-4 w-4 text-accent" />
+                    </div>
+                    <CardTitle className="text-sm font-medium text-gray-600">{metric.label}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-primary">
+                      {latestValue ? `${latestValue} ${metric.unit}` : 'No data'}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
 
-      {healthRecords.length === 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {metricTypes.map((metric) => {
+              const chartData = getCombinedChartData(metric.value);
+              
+              if (chartData.length === 0) return null;
+              
+              return (
+                <Card key={`chart-${metric.value}`} className="hover:shadow-lg transition-all duration-300">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-primary">{metric.label} Trend</CardTitle>
+                    <CardDescription>Last 10 readings (manual + synced)</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={200}>
+                      <LineChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" />
+                        <YAxis />
+                        <Tooltip />
+                        <Line 
+                          type="monotone" 
+                          dataKey="value" 
+                          stroke="#efb673" 
+                          strokeWidth={2}
+                          dot={{ fill: '#efb673' }}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="sync">
+          <HealthDataSync />
+        </TabsContent>
+      </Tabs>
+
+      {healthRecords.length === 0 && syncedData.length === 0 && (
         <div className="text-center py-12">
           <Activity className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-xl font-medium text-gray-900 mb-2">No health records yet</h3>
-          <p className="text-gray-500 mb-6">Start tracking your health metrics today</p>
-          <Button onClick={() => setIsAddingRecord(true)} className="bg-accent hover:bg-accent/90 text-white">
-            <Plus className="h-4 w-4 mr-2" />
-            Add First Record
-          </Button>
+          <h3 className="text-xl font-medium text-gray-900 mb-2">No health data yet</h3>
+          <p className="text-gray-500 mb-6">Start tracking your health metrics manually or connect your devices</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={() => setIsAddingRecord(true)} className="bg-accent hover:bg-accent/90 text-white">
+              <Plus className="h-4 w-4 mr-2" />
+              Add First Record
+            </Button>
+          </div>
         </div>
       )}
     </div>
