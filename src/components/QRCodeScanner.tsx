@@ -1,132 +1,110 @@
 
 import React, { useEffect, useRef, useState } from 'react';
+import { Html5QrcodeScanner } from 'html5-qrcode';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Camera, X } from 'lucide-react';
-import { Html5QrcodeScanner, Html5QrcodeScannerConfig, Html5QrcodeSupportedFormats } from 'html5-qrcode';
+import { X, Camera } from 'lucide-react';
 
 interface QRCodeScannerProps {
-  onScan: (data: string) => void;
+  onScan: (result: string) => void;
   onClose: () => void;
 }
 
 const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
-    const config: Html5QrcodeScannerConfig = {
-      fps: 10,
-      qrbox: { width: 250, height: 250 },
-      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-      showTorchButtonIfSupported: true,
-      showZoomSliderIfSupported: true,
-    };
+    const scanner = new Html5QrcodeScanner(
+      "qr-scanner-container",
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0
+      },
+      false
+    );
+
+    scannerRef.current = scanner;
 
     const onScanSuccess = (decodedText: string) => {
-      console.log('QR Code scanned successfully:', decodedText);
+      console.log('QR Code scanned:', decodedText);
       onScan(decodedText);
-      cleanup();
-    };
-
-    const onScanFailure = (error: string) => {
-      // Ignore scan failures as they happen frequently during scanning
-      console.log('Scan error (normal):', error);
-    };
-
-    const cleanup = () => {
-      if (scannerRef.current) {
-        scannerRef.current.clear().catch(console.error);
-        scannerRef.current = null;
-      }
+      scanner.clear();
       setIsScanning(false);
     };
 
-    const startScanner = () => {
-      try {
-        scannerRef.current = new Html5QrcodeScanner('qr-reader', config, false);
-        scannerRef.current.render(onScanSuccess, onScanFailure);
-        setIsScanning(true);
-        setError(null);
-      } catch (err) {
-        console.error('Error starting QR scanner:', err);
-        setError('Failed to start camera. Please check permissions.');
-      }
+    const onScanFailure = (error: string) => {
+      // Handle scan failure silently - this fires continuously
+      console.log('Scan attempt failed:', error);
     };
 
-    startScanner();
+    scanner.render(onScanSuccess, onScanFailure);
+    setIsScanning(true);
 
-    return cleanup;
+    return () => {
+      if (scannerRef.current) {
+        scannerRef.current.clear().catch(console.error);
+      }
+    };
   }, [onScan]);
 
-  const handleManualInput = () => {
-    const input = prompt('Enter QR code data manually:');
-    if (input) {
-      onScan(input);
+  const handleClose = () => {
+    if (scannerRef.current) {
+      scannerRef.current.clear().catch(console.error);
     }
+    setIsScanning(false);
+    onClose();
   };
 
   const simulateQRScan = () => {
-    // Simulate scanning a hospital patient number QR code
-    const sampleData = JSON.stringify({
-      hospital_patient_number: 'PAT' + Math.random().toString().substr(2, 6),
-      type: 'patient_id'
+    const demoData = JSON.stringify({
+      type: 'patient_id',
+      hospital_patient_number: 'P123456789'
     });
-    onScan(sampleData);
-  };
-
-  const simulateMedicationScan = () => {
-    // Simulate scanning a medication QR code
-    const sampleData = JSON.stringify({
-      name: 'Aspirin',
-      dosage: '100mg',
-      frequency: 'Once daily',
-      instructions: 'Take with food',
-      type: 'medication'
-    });
-    onScan(sampleData);
+    onScan(demoData);
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardContent className="p-6">
-        <div className="space-y-4">
-          <div className="relative bg-gray-100 rounded-lg overflow-hidden min-h-[300px]">
-            <div id="qr-reader" className="w-full"></div>
-            
-            {error && (
-              <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                <div className="text-center">
-                  <Camera className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-red-500 text-sm">{error}</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Button onClick={simulateQRScan} variant="outline" className="w-full">
-              Simulate Patient QR (Demo)
-            </Button>
-            <Button onClick={simulateMedicationScan} variant="outline" className="w-full">
-              Simulate Medication QR (Demo)
-            </Button>
-            <Button onClick={handleManualInput} variant="outline" className="w-full">
-              Enter Data Manually
-            </Button>
-            <Button onClick={onClose} variant="ghost" className="w-full">
-              <X className="h-4 w-4 mr-2" />
-              Close Scanner
-            </Button>
-          </div>
-
-          <div className="text-xs text-gray-500 text-center">
-            {isScanning ? 'Position QR code in the camera view' : 'Starting camera...'}
-          </div>
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Scan QR Code</h3>
+        <Button variant="outline" size="sm" onClick={handleClose}>
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+      
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded p-3 text-red-700">
+          {error}
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      <div className="space-y-4">
+        <div 
+          id="qr-scanner-container" 
+          className="w-full max-w-md mx-auto border rounded-lg overflow-hidden"
+        />
+        
+        <div className="text-center">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={simulateQRScan}
+            className="text-xs"
+          >
+            Simulate QR Scan (Demo)
+          </Button>
+        </div>
+      </div>
+
+      {isScanning && (
+        <p className="text-sm text-gray-600 text-center">
+          <Camera className="h-4 w-4 inline mr-1" />
+          Point your camera at a QR code to scan
+        </p>
+      )}
+    </div>
   );
 };
 
