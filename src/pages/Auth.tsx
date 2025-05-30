@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Heart } from 'lucide-react';
 
 const Auth = () => {
   const [email, setEmail] = useState('');
@@ -52,13 +51,15 @@ const Auth = () => {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <div className="flex justify-center">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-              <Heart className="h-6 w-6 text-white" />
-            </div>
+          <div className="flex justify-center mb-4">
+            <img 
+              src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
+              alt="Syncurex Logo" 
+              className="h-16 w-auto"
+            />
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            MedPal
+            Syncurex
           </h1>
           <p className="mt-2 text-sm text-gray-600">
             Your personal medication management assistant

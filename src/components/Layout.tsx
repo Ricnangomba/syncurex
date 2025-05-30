@@ -84,7 +84,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <img 
               src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
               alt="Syncurex Logo" 
-              className="h-10 w-auto"
+              className="h-14 w-auto"
             />
           </div>
           <nav className="space-y-1 flex-1 overflow-y-auto">
@@ -125,7 +125,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <img 
               src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
               alt="Syncurex Logo" 
-              className="h-12 w-auto"
+              className="h-16 w-auto"
             />
           </div>
           <div className="flex-grow flex flex-col px-4 py-6">
