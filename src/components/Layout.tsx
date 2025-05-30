@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -58,7 +57,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Menu className="h-5 w-5" />
               )}
             </Button>
-            <span className="ml-2 text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
+            <div className="flex items-center ml-2">
+              <img 
+                src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
+                alt="Syncurex Logo" 
+                className="h-8 w-auto"
+              />
+            </div>
           </div>
           <div className="flex items-center space-x-1">
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 h-8 w-8">
@@ -76,7 +81,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         <div className="flex flex-col h-full pt-14 pb-4 px-3">
           <div className="flex items-center mb-8 mt-2 px-2">
-            <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
+            <img 
+              src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
+              alt="Syncurex Logo" 
+              className="h-10 w-auto"
+            />
           </div>
           <nav className="space-y-1 flex-1 overflow-y-auto">
             {navLinks.map((link) => (
@@ -113,7 +122,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
         <div className="flex flex-col flex-grow border-r border-primary/10 bg-white/80 backdrop-blur-md shadow-sm overflow-y-auto">
           <div className="flex items-center justify-center h-16 px-4 border-b border-primary/10">
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Syncurex</span>
+            <img 
+              src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
+              alt="Syncurex Logo" 
+              className="h-12 w-auto"
+            />
           </div>
           <div className="flex-grow flex flex-col px-4 py-6">
             <nav className="flex-1 space-y-2">

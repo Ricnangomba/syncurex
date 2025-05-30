@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, Link } from "react-router-dom";
@@ -15,7 +14,13 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
       <div className="container px-3 sm:px-4 mx-auto max-w-7xl">
         <header className="flex flex-col sm:flex-row justify-between items-center py-4 sm:py-6 gap-3 sm:gap-4">
-          <h1 className="text-xl sm:text-2xl font-bold text-primary">Syncurex</h1>
+          <div className="flex items-center">
+            <img 
+              src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
+              alt="Syncurex Logo" 
+              className="h-8 w-auto"
+            />
+          </div>
           <div className="flex space-x-2 sm:space-x-4 w-full sm:w-auto">
             <Button 
               variant="outline" 
