@@ -1,4 +1,5 @@
 
+
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, Link } from "react-router-dom";
@@ -19,7 +20,7 @@ const Index = () => {
             <img 
               src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
               alt="Syncurex Logo" 
-              className="h-16 w-auto"
+              className="h-12 sm:h-16 w-auto"
             />
           </div>
           <div className="flex space-x-2 sm:space-x-4 w-full sm:w-auto">
