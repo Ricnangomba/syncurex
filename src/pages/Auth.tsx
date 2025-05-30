@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -55,12 +54,9 @@ const Auth = () => {
             <img 
               src="/lovable-uploads/6cdf4fea-4464-4437-b9f8-2b254699d321.png" 
               alt="Syncurex Logo" 
-              className="h-16 w-auto"
+              className="h-32 w-auto"
             />
           </div>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Syncurex
-          </h1>
           <p className="mt-2 text-sm text-gray-600">
             Your personal medication management assistant
           </p>
