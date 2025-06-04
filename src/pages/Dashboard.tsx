@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChevronRight, Calendar, AlertTriangle, Pill, Info, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -93,10 +94,13 @@ const Dashboard = () => {
               variant="default" 
               size="sm"
               className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-1 text-sm px-3 py-2"
+              asChild
             >
-              <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden xs:inline">Add Medication</span>
-              <span className="xs:hidden">Add Med</span>
+              <Link to="/medications">
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden xs:inline">Add Medication</span>
+                <span className="xs:hidden">Add Med</span>
+              </Link>
             </Button>
           </div>
         </div>
@@ -124,16 +128,16 @@ const Dashboard = () => {
                     </div>
                   ))}
                   <Button variant="ghost" size="sm" className="w-full mt-2 text-primary hover:bg-primary/10 text-xs sm:text-sm" asChild>
-                    <a href="/medications">
+                    <Link to="/medications">
                       View All <ChevronRight className="ml-1 h-3 w-3 sm:h-4 sm:w-4" />
-                    </a>
+                    </Link>
                   </Button>
                 </div>
               ) : (
                 <div className="text-center py-3 sm:py-4">
                   <p className="text-gray-500 text-sm">No active medications</p>
                   <Button variant="link" size="sm" className="text-primary text-xs sm:text-sm" asChild>
-                    <a href="/medications/add">Add Medication</a>
+                    <Link to="/medications">Add Medication</Link>
                   </Button>
                 </div>
               )}
@@ -162,16 +166,16 @@ const Dashboard = () => {
                     </div>
                   ))}
                   <Button variant="ghost" size="sm" className="w-full mt-2 text-secondary hover:bg-secondary/10 text-xs sm:text-sm" asChild>
-                    <a href="/appointments">
+                    <Link to="/appointments">
                       View All <ChevronRight className="ml-1 h-3 w-3 sm:h-4 sm:w-4" />
-                    </a>
+                    </Link>
                   </Button>
                 </div>
               ) : (
                 <div className="text-center py-3 sm:py-4">
                   <p className="text-gray-500 text-sm">No upcoming appointments</p>
-                  <Button variant="link" size="sm" className="text-secondary text-xs sm:text-sm" asChild>
-                    <a href="/appointments/add">Schedule Appointment</a>
+                  <Button variant="link" size="sm" className="text-secondary text-xs sm:text-sm w-full" asChild>
+                    <Link to="/appointments">Schedule Appointment</Link>
                   </Button>
                 </div>
               )}
