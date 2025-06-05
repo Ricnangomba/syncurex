@@ -83,11 +83,19 @@ export const MedicationReminders: React.FC = () => {
   };
 
   const toggleReminder = (id: string) => {
+    const reminder = reminders.find(r => r.id === id);
+    const newActiveState = !reminder?.isActive;
+    
     setReminders(reminders.map(reminder => 
       reminder.id === id 
-        ? { ...reminder, isActive: !reminder.isActive }
+        ? { ...reminder, isActive: newActiveState }
         : reminder
     ));
+
+    toast({
+      title: newActiveState ? "Reminder Enabled" : "Reminder Disabled",
+      description: `${reminder?.medicationName} reminder has been ${newActiveState ? 'enabled' : 'disabled'}`,
+    });
   };
 
   const deleteReminder = (id: string) => {

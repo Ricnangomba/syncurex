@@ -16,12 +16,34 @@ export const useMedicationReminders = () => {
   const [permissionGranted, setPermissionGranted] = useState(false);
   const { toast } = useToast();
 
+  // Load reminders from localStorage on mount
+  useEffect(() => {
+    const savedReminders = localStorage.getItem('medicationReminders');
+    if (savedReminders) {
+      try {
+        setReminders(JSON.parse(savedReminders));
+      } catch (error) {
+        console.error('Error loading saved reminders:', error);
+      }
+    }
+  }, []);
+
+  // Save reminders to localStorage whenever reminders change
+  useEffect(() => {
+    localStorage.setItem('medicationReminders', JSON.stringify(reminders));
+  }, [reminders]);
+
   // Request notification permission
   const requestNotificationPermission = async () => {
     if ('Notification' in window) {
       const permission = await Notification.requestPermission();
-      setPermissionGranted(permission === 'granted');
-      return permission === 'granted';
+      const granted = permission === 'granted';
+      setPermissionGranted(granted);
+      
+      // Save permission state to localStorage
+      localStorage.setItem('notificationPermission', granted.toString());
+      
+      return granted;
     }
     return false;
   };
@@ -64,7 +86,12 @@ export const useMedicationReminders = () => {
   // Initialize notification permission on mount
   useEffect(() => {
     if ('Notification' in window) {
-      setPermissionGranted(Notification.permission === 'granted');
+      const savedPermission = localStorage.getItem('notificationPermission');
+      if (savedPermission !== null) {
+        setPermissionGranted(savedPermission === 'true');
+      } else {
+        setPermissionGranted(Notification.permission === 'granted');
+      }
     }
   }, []);
 

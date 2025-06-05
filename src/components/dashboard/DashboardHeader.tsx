@@ -18,10 +18,10 @@ const DashboardHeader = () => {
           className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-1 text-sm px-3 py-2"
           asChild
         >
-          <Link to="/medications">
+          <Link to="/appointments">
             <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="hidden xs:inline">Add Medication</span>
-            <span className="xs:hidden">Add Med</span>
+            <span className="hidden xs:inline">Schedule</span>
+            <span className="xs:hidden">Appt</span>
           </Link>
         </Button>
       </div>
