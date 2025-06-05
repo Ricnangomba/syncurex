@@ -20,8 +20,7 @@ const DashboardHeader = () => {
         >
           <Link to="/appointments">
             <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="hidden xs:inline">Schedule</span>
-            <span className="xs:hidden">Appt</span>
+            Schedule
           </Link>
         </Button>
       </div>
