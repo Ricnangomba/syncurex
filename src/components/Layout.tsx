@@ -43,18 +43,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Mobile header */}
       <div className="fixed top-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md shadow-sm md:hidden border-b border-primary/10">
-        <div className="flex items-center justify-between px-3 py-2.5">
+        <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="text-primary hover:bg-primary/10 h-8 w-8"
+              className="text-primary hover:bg-primary/10 h-10 w-10 mr-2 flex-shrink-0"
             >
               {isSidebarOpen ? (
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
               )}
             </Button>
             <div className="flex items-center ml-2">

@@ -299,32 +299,34 @@ const Profile = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gradient">Profile</h1>
-          <p className="text-gray-500 mt-1">Manage your personal and medical information</p>
+    <div className="container mx-auto px-4 py-4 sm:py-8 max-w-6xl">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0 mb-6 sm:mb-8">
+        <div className="text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gradient">Profile</h1>
+          <p className="text-gray-500 mt-1 text-sm sm:text-base">Manage your personal and medical information</p>
         </div>
         {isEditing ? (
-          <div className="flex space-x-2">
-            <Button variant="outline" onClick={cancelEdit}>
+          <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2 w-full sm:w-auto">
+            <Button variant="outline" onClick={cancelEdit} className="w-full sm:w-auto">
               <X className="h-4 w-4 mr-2" />
               Cancel
             </Button>
-            <Button onClick={saveProfile} className="gradient-primary text-white button-glow">
+            <Button onClick={saveProfile} className="gradient-primary text-white button-glow w-full sm:w-auto">
               <Save className="h-4 w-4 mr-2" />
               Save Changes
             </Button>
           </div>
         ) : (
-          <div className="flex space-x-2">
-            <Button variant="outline" onClick={() => setShowQRScanner(true)}>
+          <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2 w-full sm:w-auto">
+            <Button variant="outline" onClick={() => setShowQRScanner(true)} className="w-full sm:w-auto">
               <QrCode className="h-4 w-4 mr-2" />
-              Scan QR
+              <span className="hidden xs:inline">Scan QR</span>
+              <span className="xs:hidden">QR</span>
             </Button>
-            <Button onClick={() => setIsEditing(true)} className="gradient-primary text-white button-glow">
+            <Button onClick={() => setIsEditing(true)} className="gradient-primary text-white button-glow w-full sm:w-auto">
               <Edit2 className="h-4 w-4 mr-2" />
-              Edit Profile
+              <span className="hidden xs:inline">Edit Profile</span>
+              <span className="xs:hidden">Edit</span>
             </Button>
           </div>
         )}
@@ -345,14 +347,14 @@ const Profile = () => {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+        <div className="xl:col-span-1">
           <Card className="card-hover">
-            <CardHeader className="text-center">
+            <CardHeader className="text-center p-4 sm:p-6">
               <div className="relative mx-auto mb-4">
-                <Avatar className="w-24 h-24">
+                <Avatar className="w-20 h-20 sm:w-24 sm:h-24">
                   <AvatarImage src={editedProfile?.profile_picture_url || ""} />
-                  <AvatarFallback className="text-2xl gradient-secondary text-white">
+                  <AvatarFallback className="text-xl sm:text-2xl gradient-secondary text-white">
                     {getInitials()}
                   </AvatarFallback>
                 </Avatar>
@@ -392,13 +394,13 @@ const Profile = () => {
           </Card>
         </div>
 
-        <div className="lg:col-span-2 space-y-6">
+        <div className="xl:col-span-2 space-y-4 sm:space-y-6">
           <Card className="card-hover">
-            <CardHeader>
-              <CardTitle className="text-primary">Personal Information</CardTitle>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-primary text-lg sm:text-xl">Personal Information</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="first_name">First Name</Label>
                   {isEditing ? (

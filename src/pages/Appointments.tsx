@@ -141,20 +141,21 @@ const Appointments = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gradient">Appointments</h1>
-          <p className="text-gray-500 mt-1">Schedule and manage your medical appointments</p>
+    <div className="container mx-auto px-4 py-4 sm:py-8 max-w-7xl">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0 mb-6 sm:mb-8">
+        <div className="text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gradient">Appointments</h1>
+          <p className="text-gray-500 mt-1 text-sm sm:text-base">Schedule and manage your medical appointments</p>
         </div>
         <Dialog open={isAddingAppt} onOpenChange={setIsAddingAppt}>
           <DialogTrigger asChild>
-            <Button className="gradient-accent text-white button-glow">
+            <Button className="gradient-accent text-white button-glow w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
-              Schedule Appointment
+              <span className="hidden xs:inline">Schedule Appointment</span>
+              <span className="xs:hidden">Schedule</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg mx-4">
             <DialogHeader>
               <DialogTitle>Schedule New Appointment</DialogTitle>
               <DialogDescription>Add a new medical appointment</DialogDescription>
@@ -216,18 +217,18 @@ const Appointments = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         {appointments.map((appt) => (
           <Card key={appt.id} className={`card-hover ${isUpcoming(appt.appointment_date) ? 'border-primary/20' : 'border-gray-200'}`}>
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="flex items-center">
-                  <div className="w-10 h-10 gradient-secondary rounded-lg flex items-center justify-center mr-3">
-                    <Calendar className="w-5 h-5 text-white" />
+                <div className="flex items-center min-w-0 flex-1">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 gradient-secondary rounded-lg flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
-                    <CardTitle className="text-lg text-primary">{appt.title}</CardTitle>
-                    <Badge variant={isUpcoming(appt.appointment_date) ? "default" : "secondary"} className="mt-1">
+                  <div className="min-w-0 flex-1">
+                    <CardTitle className="text-base sm:text-lg text-primary truncate">{appt.title}</CardTitle>
+                    <Badge variant={isUpcoming(appt.appointment_date) ? "default" : "secondary"} className="mt-1 text-xs">
                       {isUpcoming(appt.appointment_date) ? "Upcoming" : "Past"}
                     </Badge>
                   </div>
@@ -235,23 +236,23 @@ const Appointments = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center text-sm text-gray-600">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  {formatDate(appt.appointment_date)}
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center text-xs sm:text-sm text-gray-600">
+                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-2 flex-shrink-0" />
+                  <span className="truncate">{formatDate(appt.appointment_date)}</span>
                 </div>
-                <div className="flex items-center text-sm text-gray-600">
-                  <Clock className="h-4 w-4 mr-2" />
-                  {appt.appointment_time}
+                <div className="flex items-center text-xs sm:text-sm text-gray-600">
+                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 mr-2 flex-shrink-0" />
+                  <span>{appt.appointment_time}</span>
                 </div>
                 {appt.location && (
-                  <div className="flex items-center text-sm text-gray-600">
-                    <MapPin className="h-4 w-4 mr-2" />
-                    {appt.location}
+                  <div className="flex items-center text-xs sm:text-sm text-gray-600">
+                    <MapPin className="h-3 w-3 sm:h-4 sm:w-4 mr-2 flex-shrink-0" />
+                    <span className="truncate">{appt.location}</span>
                   </div>
                 )}
                 {appt.notes && (
-                  <p className="text-sm text-gray-500 mt-2">{appt.notes}</p>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-2 line-clamp-2">{appt.notes}</p>
                 )}
               </div>
             </CardContent>

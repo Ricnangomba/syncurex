@@ -40,112 +40,80 @@ const Index = () => {
           </div>
         </header>
 
-        {/* Hero section with improved mobile typography and spacing */}
-        <main className="py-8 sm:py-12 lg:py-16 xl:py-20">
-          <div className="max-w-5xl mx-auto text-center px-4 sm:px-6">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 sm:mb-6 lg:mb-8 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
-              Your Smart Medication Management Assistant
+        {/* Hero section with mobile-first design */}
+        <main className="py-6 sm:py-8 lg:py-12">
+          <div className="max-w-4xl mx-auto text-center px-4">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
+              Smart Health Assistant
             </h2>
-            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 mb-6 sm:mb-8 lg:mb-10 max-w-4xl mx-auto leading-relaxed px-2">
-              Syncurex helps you track medications, schedule appointments, 
-              and stay on top of your health with smart reminders and insights.
+            <p className="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
+              Track medications, manage appointments, and monitor your health with smart reminders.
             </p>
-            <div className="flex flex-col space-y-3 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4 lg:space-x-6 max-w-md sm:max-w-none mx-auto">
+            <div className="flex flex-col space-y-3 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4 max-w-sm sm:max-w-none mx-auto">
               <Button 
                 size="lg" 
                 asChild 
-                className="bg-primary hover:bg-primary/90 text-white w-full sm:w-auto text-base sm:text-lg px-6 py-3 sm:px-8 sm:py-4"
+                className="bg-primary hover:bg-primary/90 text-white w-full sm:w-auto px-8 py-3"
               >
-                <Link to="/auth?tab=signup">Get Started Free</Link>
+                <Link to="/auth?tab=signup">Get Started</Link>
               </Button>
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="border-primary text-primary hover:bg-primary hover:text-white w-full sm:w-auto text-base sm:text-lg px-6 py-3 sm:px-8 sm:py-4"
+                className="border-primary text-primary hover:bg-primary hover:text-white w-full sm:w-auto px-8 py-3"
               >
                 Learn More
               </Button>
             </div>
           </div>
 
-          {/* Feature cards with improved responsive grid */}
-          <div className="mt-12 sm:mt-16 lg:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 px-4 sm:px-0">
-            <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-primary/10 hover:border-primary/20 hover:-translate-y-1">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center mb-4 sm:mb-6">
-                <Pill className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+          {/* Simplified feature cards */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 px-4">
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-primary/10 text-center">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Pill className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-lg sm:text-xl font-semibold mb-3 text-primary">Medication Tracking</h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Easily manage your medications with reminders, dosage tracking, and refill alerts.
-              </p>
+              <h3 className="font-semibold mb-2 text-primary">Medications</h3>
+              <p className="text-gray-600 text-sm">Track dosages and get reminders</p>
             </div>
 
-            <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-secondary/10 hover:border-secondary/20 hover:-translate-y-1">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-secondary to-secondary/80 rounded-xl flex items-center justify-center mb-4 sm:mb-6">
-                <Calendar className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-secondary/10 text-center">
+              <div className="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Calendar className="w-6 h-6 text-secondary" />
               </div>
-              <h3 className="text-lg sm:text-xl font-semibold mb-3 text-primary">Appointment Management</h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Schedule and track doctor appointments, set reminders, and store visit notes.
-              </p>
+              <h3 className="font-semibold mb-2 text-primary">Appointments</h3>
+              <p className="text-gray-600 text-sm">Schedule and manage visits</p>
             </div>
 
-            <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-accent/10 hover:border-accent/20 hover:-translate-y-1 sm:col-span-2 lg:col-span-1">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-accent to-accent/80 rounded-xl flex items-center justify-center mb-4 sm:mb-6">
-                <Activity className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-accent/10 text-center sm:col-span-1">
+              <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Activity className="w-6 h-6 text-accent" />
               </div>
-              <h3 className="text-lg sm:text-xl font-semibold mb-3 text-primary">Health Tracking</h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Monitor vital statistics like blood pressure, glucose levels, and more with insightful trends.
-              </p>
+              <h3 className="font-semibold mb-2 text-primary">Health Data</h3>
+              <p className="text-gray-600 text-sm">Monitor vital statistics</p>
             </div>
           </div>
         </main>
 
-        {/* Footer with improved mobile layout */}
-        <footer className="py-8 sm:py-12 lg:py-16 border-t border-gray-200">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12 px-4 sm:px-0">
-            <div className="text-center sm:text-left sm:col-span-2 lg:col-span-1">
-              <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-primary">Syncurex</h3>
-              <p className="text-gray-500 text-sm sm:text-base leading-relaxed max-w-md mx-auto sm:mx-0">
-                Your personal medication management assistant designed to help you stay healthy and organized.
+        {/* Simplified footer */}
+        <footer className="py-6 sm:py-8 border-t border-gray-200">
+          <div className="text-center px-4">
+            <div className="mb-4">
+              <h3 className="text-lg font-semibold mb-2 text-primary">Syncurex</h3>
+              <p className="text-gray-500 text-sm max-w-md mx-auto">
+                Your smart health management assistant
               </p>
             </div>
-
-            <div className="text-center sm:text-left">
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-gray-400 mb-4">Features</h4>
-              <ul className="space-y-3 text-gray-500 text-sm sm:text-base">
-                <li className="flex items-center justify-center sm:justify-start space-x-3">
-                  <Pill className="h-4 w-4 text-primary flex-shrink-0" />
-                  <span>Medication Tracking</span>
-                </li>
-                <li className="flex items-center justify-center sm:justify-start space-x-3">
-                  <Calendar className="h-4 w-4 text-secondary flex-shrink-0" />
-                  <span>Appointment Management</span>
-                </li>
-                <li className="flex items-center justify-center sm:justify-start space-x-3">
-                  <Activity className="h-4 w-4 text-accent flex-shrink-0" />
-                  <span>Health Monitoring</span>
-                </li>
-                <li className="flex items-center justify-center sm:justify-start space-x-3">
-                  <Heart className="h-4 w-4 text-secondary flex-shrink-0" />
-                  <span>AI Health Insights</span>
-                </li>
-              </ul>
+            
+            <div className="flex justify-center space-x-6 mb-4 text-sm text-gray-500">
+              <span>Privacy Policy</span>
+              <span>Terms of Service</span>
+              <span>Support</span>
             </div>
-
-            <div className="text-center sm:text-left">
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-gray-400 mb-4">Contact</h4>
-              <ul className="space-y-3 text-gray-500 text-sm sm:text-base">
-                <li>support@syncurex.com</li>
-                <li>Privacy Policy</li>
-                <li>Terms of Service</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 sm:mt-12 lg:mt-16 text-center text-gray-400 text-xs sm:text-sm px-4">
-            <p>&copy; {new Date().getFullYear()} Syncurex. All rights reserved. Developed by Jertine Technology</p>
+            
+            <p className="text-gray-400 text-xs">
+              &copy; {new Date().getFullYear()} Syncurex. All rights reserved.
+            </p>
           </div>
         </footer>
       </div>

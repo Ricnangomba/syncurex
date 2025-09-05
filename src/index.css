@@ -153,4 +153,22 @@
   .text-gradient-full {
     @apply bg-gradient-to-r from-primary via-secondary via-accent to-complimentary bg-clip-text text-transparent;
   }
+
+  /* Mobile optimizations */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Responsive breakpoint helpers */
+  @media (min-width: 475px) {
+    .xs\:inline {
+      display: inline;
+    }
+    .xs\:hidden {
+      display: none;
+    }
+  }
 }
