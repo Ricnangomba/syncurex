@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Html5QrcodeScanner, Html5QrcodeResult } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeScannerState, Html5QrcodeResult, CameraDevice } from 'html5-qrcode';
 import { Button } from '@/components/ui/button';
 import { X, Camera, RotateCcw } from 'lucide-react';
 
@@ -9,88 +9,142 @@ interface QRCodeScannerProps {
 }
 
 const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState<string>('');
-  const [isFlashlightOn, setIsFlashlightOn] = useState(false);
+  const [cameras, setCameras] = useState<CameraDevice[]>([]);
+  const [selectedCamera, setSelectedCamera] = useState<string>('');
 
   useEffect(() => {
-    startScanner();
+    initializeCamera();
     return () => {
       stopScanner();
     };
   }, []);
 
-  const startScanner = () => {
-    if (scannerRef.current) {
-      stopScanner();
-    }
-
-    const config = {
-      fps: 10,
-      qrbox: { 
-        width: Math.min(300, window.innerWidth - 40), 
-        height: Math.min(300, window.innerWidth - 40) 
-      },
-      aspectRatio: 1.0,
-      disableFlip: false,
-      rememberLastUsedCamera: true,
-      showTorchButtonIfSupported: true,
-      showZoomSliderIfSupported: true,
-    };
-
-    const scanner = new Html5QrcodeScanner(
-      "qr-scanner-container",
-      config,
-      false
-    );
-
-    scannerRef.current = scanner;
-
-    const onScanSuccess = (decodedText: string, decodedResult: Html5QrcodeResult) => {
-      console.log('QR Code scanned:', decodedText);
-      setError('');
-      onScan(decodedText);
-      stopScanner();
-    };
-
-    const onScanFailure = (error: string) => {
-      // Don't show continuous scan failure messages
-      if (!error.includes('NotFoundException')) {
-        console.warn('QR scan error:', error);
-      }
-    };
-
+  const initializeCamera = async () => {
     try {
-      scanner.render(onScanSuccess, onScanFailure);
+      // Request camera permissions first
+      await navigator.mediaDevices.getUserMedia({ video: true });
+      
+      // Get available cameras
+      const devices = await Html5Qrcode.getCameras();
+      setCameras(devices);
+      
+      if (devices.length > 0) {
+        // Prefer back camera for mobile devices
+        const backCamera = devices.find(device => 
+          device.label.toLowerCase().includes('back') || 
+          device.label.toLowerCase().includes('rear') ||
+          device.label.toLowerCase().includes('environment')
+        ) || devices[0];
+        
+        setSelectedCamera(backCamera.id);
+        await startScanning(backCamera.id);
+      } else {
+        setError('No cameras found on this device.');
+      }
+    } catch (err: any) {
+      console.error('Camera initialization failed:', err);
+      if (err.name === 'NotAllowedError') {
+        setError('Camera permission denied. Please allow camera access and refresh the page.');
+      } else if (err.name === 'NotFoundError') {
+        setError('No camera found on this device.');
+      } else {
+        setError('Unable to access camera. Please check permissions and try again.');
+      }
+    }
+  };
+
+  const startScanning = async (cameraId: string) => {
+    try {
+      if (scannerRef.current) {
+        await stopScanner();
+      }
+
+      const scanner = new Html5Qrcode("qr-scanner-container");
+      scannerRef.current = scanner;
+
+      const config = {
+        fps: 10,
+        qrbox: { 
+          width: Math.min(280, window.innerWidth - 60), 
+          height: Math.min(280, window.innerWidth - 60) 
+        },
+        aspectRatio: 1.0,
+      };
+
+      await scanner.start(
+        cameraId,
+        config,
+        (decodedText: string, decodedResult: Html5QrcodeResult) => {
+          console.log('QR Code scanned:', decodedText);
+          setError('');
+          onScan(decodedText);
+          stopScanner();
+        },
+        (errorMessage: string) => {
+          // Ignore frequent "not found" errors during scanning
+          if (!errorMessage.includes('NotFoundException') && 
+              !errorMessage.includes('No QR code found') &&
+              !errorMessage.includes('QR code parse error')) {
+            console.warn('QR scan error:', errorMessage);
+          }
+        }
+      );
+
       setIsScanning(true);
       setError('');
     } catch (err: any) {
       console.error('Failed to start scanner:', err);
-      setError('Failed to start camera. Please check permissions and try again.');
+      setError('Failed to start camera. Please ensure camera permissions are granted.');
     }
   };
 
-  const stopScanner = () => {
+  const stopScanner = async () => {
     if (scannerRef.current) {
       try {
-        scannerRef.current.clear();
+        const state = scannerRef.current.getState();
+        if (state === Html5QrcodeScannerState.SCANNING) {
+          await scannerRef.current.stop();
+        }
       } catch (error) {
         console.error('Error stopping scanner:', error);
+      } finally {
+        try {
+          scannerRef.current.clear();
+        } catch (clearError) {
+          console.error('Error clearing scanner:', clearError);
+        }
+        scannerRef.current = null;
       }
-      scannerRef.current = null;
     }
     setIsScanning(false);
   };
 
-  const handleClose = () => {
-    stopScanner();
+  const handleClose = async () => {
+    await stopScanner();
     onClose();
   };
 
-  const restartScanner = () => {
+  const restartScanner = async () => {
     setError('');
-    startScanner();
+    if (selectedCamera) {
+      await startScanning(selectedCamera);
+    } else {
+      await initializeCamera();
+    }
+  };
+
+  const switchCamera = async () => {
+    if (cameras.length > 1) {
+      const currentIndex = cameras.findIndex(cam => cam.id === selectedCamera);
+      const nextIndex = (currentIndex + 1) % cameras.length;
+      const nextCamera = cameras[nextIndex];
+      
+      setSelectedCamera(nextCamera.id);
+      await startScanning(nextCamera.id);
+    }
   };
 
   const simulateQRScan = () => {
@@ -104,14 +158,14 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
   return (
     <div className="space-y-4 w-full max-w-md mx-auto">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">Scan QR Code</h3>
+        <h3 className="text-lg font-semibold text-foreground">Scan QR Code</h3>
         <Button variant="outline" size="sm" onClick={handleClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>
       
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded p-3 text-red-700 text-sm">
+        <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3 text-destructive text-sm">
           <p>{error}</p>
           <Button 
             variant="outline" 
@@ -128,32 +182,53 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
       <div className="space-y-4">
         <div 
           id="qr-scanner-container" 
-          className="w-full aspect-square border rounded-lg overflow-hidden bg-black/5"
-        />
+          className="w-full aspect-square border-2 border-dashed border-muted-foreground/30 rounded-lg overflow-hidden bg-muted/20 relative"
+        >
+          {!isScanning && !error && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center text-muted-foreground">
+                <Camera className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Initializing camera...</p>
+              </div>
+            </div>
+          )}
+        </div>
         
         <div className="flex flex-col space-y-2">
-          <div className="text-center">
+          {cameras.length > 1 && isScanning && (
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={simulateQRScan}
-              className="text-xs w-full"
+              onClick={switchCamera}
+              className="w-full"
             >
-              Simulate QR Scan (Demo)
+              <RotateCcw className="h-4 w-4 mr-2" />
+              Switch Camera ({cameras.length} available)
             </Button>
-          </div>
+          )}
           
           {isScanning && (
             <div className="text-center">
-              <p className="text-sm text-gray-600 flex items-center justify-center">
+              <p className="text-sm text-muted-foreground flex items-center justify-center">
                 <Camera className="h-4 w-4 inline mr-2" />
                 Point your camera at a QR code
               </p>
-              <p className="text-xs text-gray-500 mt-1">
-                Make sure the QR code is well-lit and within the frame
+              <p className="text-xs text-muted-foreground mt-1">
+                Make sure the QR code is well-lit and within the scanning frame
               </p>
             </div>
           )}
+
+          <div className="text-center pt-2 border-t border-border/50">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={simulateQRScan}
+              className="text-xs text-muted-foreground hover:text-foreground"
+            >
+              Demo Mode (Test Data)
+            </Button>
+          </div>
         </div>
       </div>
     </div>
