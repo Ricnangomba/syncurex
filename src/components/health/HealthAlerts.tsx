@@ -21,7 +21,7 @@ const HealthAlerts: React.FC<HealthAlertsProps> = ({ onCriticalReading }) => {
   const [alertSettings, setAlertSettings] = useState<AlertSettings>({
     smsEnabled: false,
     whatsappEnabled: false,
-    webhookUrl: 'https://hooks.zapier.com/hooks/catch/24522567/udi8f86/'
+    webhookUrl: 'https://hooks.zapier.com/hooks/catch/24522567/udiksrk/'
   });
 
   const checkBloodPressure = (systolic: number, diastolic: number): string => {
@@ -185,5 +185,63 @@ const HealthAlerts: React.FC<HealthAlertsProps> = ({ onCriticalReading }) => {
   );
 };
 
-export { HealthAlerts };
+export { HealthAlerts, type HealthAlertsProps };
 export default HealthAlerts;
+
+// Export the analysis functions for direct use
+export const analyzeBloodPressure = (systolic: number, diastolic: number): string => {
+  if (systolic >= 140 || diastolic >= 90) {
+    return 'Stage 2 Hypertension - CRITICAL';
+  } else if ((systolic >= 130 && systolic <= 139) || (diastolic >= 80 && diastolic <= 89)) {
+    return 'Stage 1 Hypertension';
+  } else if (systolic >= 120 && systolic <= 129 && diastolic < 80) {
+    return 'Elevated';
+  } else if (systolic < 120 && diastolic < 80) {
+    return 'Normal';
+  }
+  return 'Unknown';
+};
+
+export const analyzeBloodSugar = (glucose: number): string => {
+  if (glucose < 55) {
+    return 'Severe Hypoglycemia - CRITICAL';
+  } else if (glucose < 70) {
+    return 'Hypoglycemia - WARNING';
+  } else if (glucose >= 600) {
+    return 'Hyperosmolar Hyperglycemic State - CRITICAL';
+  } else if (glucose >= 240) {
+    return 'Diabetic Ketoacidosis Risk - CRITICAL';
+  } else if (glucose >= 180) {
+    return 'Hyperglycemia';
+  } else if (glucose >= 70 && glucose <= 140) {
+    return 'Normal';
+  }
+  return 'Unknown';
+};
+
+export const triggerEmergencyAlert = async (type: string, value: string, severity: string, webhookUrl: string) => {
+  if (severity.includes('CRITICAL') && webhookUrl) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        mode: 'no-cors',
+        body: JSON.stringify({
+          type: 'medical_emergency',
+          patient_condition: type,
+          reading: value,
+          severity: severity,
+          timestamp: new Date().toISOString(),
+          message: `MEDICAL ALERT: Patient has ${severity}. ${type}: ${value}. Immediate medical attention required.`
+        })
+      });
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to send emergency alert:', error);
+      return { success: false, error };
+    }
+  }
+  return { success: false, reason: 'Not critical or no webhook URL' };
+};

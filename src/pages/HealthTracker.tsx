@@ -14,7 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import HealthDataSync from '@/components/health/HealthDataSync';
 import DoctorProfile from '@/components/health/DoctorProfile';
-import HealthAlerts from '@/components/health/HealthAlerts';
+import HealthAlerts, { analyzeBloodPressure, analyzeBloodSugar, triggerEmergencyAlert } from '@/components/health/HealthAlerts';
 
 interface HealthRecord {
   id: string;
@@ -112,7 +112,7 @@ const HealthTracker = () => {
       if (error) throw error;
       
       // Check for critical readings
-      checkCriticalReading(newRecord.record_type, newRecord.value);
+      await checkCriticalReading(newRecord.record_type, newRecord.value);
       
       setNewRecord({
         record_type: 'blood_pressure',
@@ -127,42 +127,46 @@ const HealthTracker = () => {
     }
   };
 
-  const checkCriticalReading = (recordType: string, value: string) => {
-    const numValue = parseFloat(value);
-    
+  const checkCriticalReading = async (recordType: string, value: string) => {
     if (recordType === 'blood_pressure') {
-      // Assuming format like "140/90"
+      // Parse blood pressure value like "140/90"
       const parts = value.split('/');
       if (parts.length === 2) {
         const systolic = parseInt(parts[0]);
         const diastolic = parseInt(parts[1]);
+        const severity = analyzeBloodPressure(systolic, diastolic);
         
-        if (systolic >= 140 || diastolic >= 90) {
+        if (severity.includes('CRITICAL')) {
+          await triggerEmergencyAlert('Blood Pressure', value, severity, 'https://hooks.zapier.com/hooks/catch/24522567/udiksrk/');
           toast({
-            title: "⚠️ Critical Blood Pressure Reading",
-            description: `Stage 2 Hypertension detected: ${value}. Please contact your doctor immediately.`,
+            title: "🚨 Emergency Alert Sent",
+            description: `Critical blood pressure detected: ${value}. Emergency contacts have been notified.`,
             variant: "destructive"
+          });
+        } else if (severity !== 'Normal') {
+          toast({
+            title: "⚠️ Blood Pressure Alert",
+            description: `${severity}: ${value} mmHg. Monitor closely.`,
+            variant: "default"
           });
         }
       }
     } else if (recordType === 'blood_sugar') {
-      if (numValue < 55) {
+      const numValue = parseFloat(value);
+      const severity = analyzeBloodSugar(numValue);
+      
+      if (severity.includes('CRITICAL')) {
+        await triggerEmergencyAlert('Blood Sugar', value, severity, 'https://hooks.zapier.com/hooks/catch/24522567/udiksrk/');
         toast({
-          title: "🚨 SEVERE HYPOGLYCEMIA",
-          description: `Dangerously low blood sugar: ${value} mg/dL. Seek immediate medical attention!`,
+          title: "🚨 Emergency Alert Sent",
+          description: `Critical blood sugar detected: ${value} mg/dL. Emergency contacts have been notified.`,
           variant: "destructive"
         });
-      } else if (numValue >= 600) {
+      } else if (severity !== 'Normal') {
         toast({
-          title: "🚨 CRITICAL HYPERGLYCEMIA", 
-          description: `Extremely high blood sugar: ${value} mg/dL. Emergency medical care needed!`,
-          variant: "destructive"
-        });
-      } else if (numValue >= 240) {
-        toast({
-          title: "⚠️ High Blood Sugar Alert",
-          description: `Risk of DKA: ${value} mg/dL. Contact your doctor immediately.`,
-          variant: "destructive"
+          title: "⚠️ Blood Sugar Alert", 
+          description: `${severity}: ${value} mg/dL. Monitor closely.`,
+          variant: "default"
         });
       }
     }
