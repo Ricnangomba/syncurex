@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import HealthDataSync from '@/components/health/HealthDataSync';
 import DoctorProfile from '@/components/health/DoctorProfile';
-import HealthAlerts, { analyzeBloodPressure, analyzeBloodSugar, triggerEmergencyAlert } from '@/components/health/HealthAlerts';
+import HealthAlerts, { analyzeBloodPressure, analyzeBloodSugar } from '../components/health/HealthAlerts';
+import { sendAlert } from '../integrations/twilio/sendAlert';
 
 interface HealthRecord {
   id: string;
@@ -64,10 +64,8 @@ const HealthTracker = () => {
 
   const fetchHealthData = async () => {
     if (!user) return;
-    
     setIsLoading(true);
     try {
-      // Fetch manual health records
       const { data: records, error: recordsError } = await supabase
         .from('health_records')
         .select('*')
@@ -76,7 +74,6 @@ const HealthTracker = () => {
 
       if (recordsError) throw recordsError;
 
-      // Fetch synced health data
       const { data: synced, error: syncedError } = await supabase
         .from('synced_health_data')
         .select('*')
@@ -110,10 +107,9 @@ const HealthTracker = () => {
         }]);
 
       if (error) throw error;
-      
-      // Check for critical readings
+
       await checkCriticalReading(newRecord.record_type, newRecord.value);
-      
+
       setNewRecord({
         record_type: 'blood_pressure',
         value: '',
@@ -127,17 +123,21 @@ const HealthTracker = () => {
     }
   };
 
+  const triggerEmergencyAlert = async (type: string, value: string, severity: string) => {
+    const doctorPhone = process.env.DOCTOR_PHONE || '+19786345219';
+    const alertMsg = `ALERT: Patient ${user?.email}'s ${type} is ${value}. Severity: ${severity}. Please review.`;
+    await sendAlert({ to: doctorPhone, body: alertMsg });
+  };
+
   const checkCriticalReading = async (recordType: string, value: string) => {
     if (recordType === 'blood_pressure') {
-      // Parse blood pressure value like "140/90"
       const parts = value.split('/');
       if (parts.length === 2) {
         const systolic = parseInt(parts[0]);
         const diastolic = parseInt(parts[1]);
-        const severity = analyzeBloodPressure(systolic, diastolic);
-        
-        if (severity.includes('CRITICAL')) {
-          await triggerEmergencyAlert('Blood Pressure', value, severity, 'https://hooks.zapier.com/hooks/catch/24522567/udiksrk/');
+        const severity: string = analyzeBloodPressure(systolic, diastolic);
+        if (typeof severity === 'string' && severity.includes('CRITICAL')) {
+          await triggerEmergencyAlert('Blood Pressure', value + ' mmHg', severity);
           toast({
             title: "🚨 Emergency Alert Sent",
             description: `Critical blood pressure detected: ${value}. Emergency contacts have been notified.`,
@@ -153,10 +153,10 @@ const HealthTracker = () => {
       }
     } else if (recordType === 'blood_sugar') {
       const numValue = parseFloat(value);
-      const severity = analyzeBloodSugar(numValue);
-      
-      if (severity.includes('CRITICAL')) {
-        await triggerEmergencyAlert('Blood Sugar', value, severity, 'https://hooks.zapier.com/hooks/catch/24522567/udiksrk/');
+      const severity: string = analyzeBloodSugar(numValue);
+
+      if (typeof severity === 'string' && severity.includes('CRITICAL')) {
+        await triggerEmergencyAlert('Blood Sugar', value + ' mg/dL', severity);
         toast({
           title: "🚨 Emergency Alert Sent",
           description: `Critical blood sugar detected: ${value} mg/dL. Emergency contacts have been notified.`,
@@ -164,21 +164,17 @@ const HealthTracker = () => {
         });
       } else if (severity !== 'Normal') {
         toast({
-          title: "⚠️ Blood Sugar Alert", 
+          title: "⚠️ Blood Sugar Alert",
           description: `${severity}: ${value} mg/dL. Monitor closely.`,
           variant: "default"
         });
       }
     }
-  };
-
-  const handleCriticalReading = (type: string, value: string, severity: string) => {
-    // This will be called by HealthAlerts component for webhook integration
-    console.log(`Critical reading: ${type} - ${value} - ${severity}`);
+    // Called by HealthAlerts component
+    // console.log(`Critical reading: ${type} - ${value} - ${severity}`);
   };
 
   const getCombinedChartData = (recordType: string) => {
-    // Combine manual records and synced data
     const manualData = healthRecords
       .filter(record => record.record_type === recordType)
       .map(record => ({
@@ -197,19 +193,18 @@ const HealthTracker = () => {
 
     return [...manualData, ...syncedDataFiltered]
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(-10); // Last 10 readings
+      .slice(-10);
   };
 
   const getLatestValue = (recordType: string) => {
     const manualLatest = healthRecords.find(record => record.record_type === recordType);
     const syncedLatest = syncedData.find(data => data.data_type === recordType);
-    
+
     if (!manualLatest && !syncedLatest) return null;
-    
-    // Return the most recent between manual and synced
+
     const manualTime = manualLatest ? new Date(manualLatest.recorded_at).getTime() : 0;
     const syncedTime = syncedLatest ? new Date(syncedLatest.recorded_at).getTime() : 0;
-    
+
     if (manualTime > syncedTime) {
       return manualLatest?.value;
     } else {
@@ -319,7 +314,7 @@ const HealthTracker = () => {
             {metricTypes.map((metric) => {
               const Icon = metric.icon;
               const latestValue = getLatestValue(metric.value);
-              
+
               return (
                 <Card key={metric.value} className="hover:shadow-lg transition-all duration-300 border border-accent/10 hover:border-accent/20">
                   <CardHeader className="pb-2">
@@ -344,9 +339,9 @@ const HealthTracker = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {metricTypes.map((metric) => {
               const chartData = getCombinedChartData(metric.value);
-              
+
               if (chartData.length === 0) return null;
-              
+
               return (
                 <Card key={`chart-${metric.value}`} className="hover:shadow-lg transition-all duration-300">
                   <CardHeader>
@@ -360,10 +355,10 @@ const HealthTracker = () => {
                         <XAxis dataKey="date" />
                         <YAxis />
                         <Tooltip />
-                        <Line 
-                          type="monotone" 
-                          dataKey="value" 
-                          stroke="#efb673" 
+                        <Line
+                          type="monotone"
+                          dataKey="value"
+                          stroke="#efb673"
                           strokeWidth={2}
                           dot={{ fill: '#efb673' }}
                         />
@@ -385,7 +380,7 @@ const HealthTracker = () => {
         </TabsContent>
 
         <TabsContent value="alerts">
-          <HealthAlerts onCriticalReading={handleCriticalReading} />
+          <HealthAlerts onCriticalReading={checkCriticalReading} />
         </TabsContent>
       </Tabs>
 
