@@ -21,7 +21,7 @@ const HealthAlerts: React.FC<HealthAlertsProps> = ({ onCriticalReading }) => {
   const [alertSettings, setAlertSettings] = useState<AlertSettings>({
     smsEnabled: false,
     whatsappEnabled: false,
-    webhookUrl: ''
+    webhookUrl: 'https://hooks.zapier.com/hooks/catch/24522567/udi8f86/'
   });
 
   const checkBloodPressure = (systolic: number, diastolic: number): string => {
