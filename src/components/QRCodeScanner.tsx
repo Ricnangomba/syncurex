@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Html5Qrcode, Html5QrcodeScannerState, Html5QrcodeResult, CameraDevice } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeScannerState, Html5QrcodeResult, CameraDevice, Html5QrcodeScanType } from 'html5-qrcode';
 import { Button } from '@/components/ui/button';
 import { X, Camera, RotateCcw } from 'lucide-react';
 
@@ -62,16 +62,21 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
         await stopScanner();
       }
 
+      // Wait a bit before initializing new scanner
+      await new Promise(resolve => setTimeout(resolve, 100));
+
       const scanner = new Html5Qrcode("qr-scanner-container");
       scannerRef.current = scanner;
 
       const config = {
-        fps: 10,
+        fps: 5, // Reduced fps for stability
         qrbox: { 
-          width: Math.min(280, window.innerWidth - 60), 
-          height: Math.min(280, window.innerWidth - 60) 
+          width: Math.min(250, window.innerWidth - 80), 
+          height: Math.min(250, window.innerWidth - 80) 
         },
         aspectRatio: 1.0,
+        disableFlip: false,
+        supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
       };
 
       await scanner.start(
@@ -84,10 +89,11 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
           stopScanner();
         },
         (errorMessage: string) => {
-          // Ignore frequent "not found" errors during scanning
+          // Ignore frequent scanning errors
           if (!errorMessage.includes('NotFoundException') && 
               !errorMessage.includes('No QR code found') &&
-              !errorMessage.includes('QR code parse error')) {
+              !errorMessage.includes('QR code parse error') &&
+              !errorMessage.includes('NotReadableError')) {
             console.warn('QR scan error:', errorMessage);
           }
         }
@@ -97,7 +103,8 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
       setError('');
     } catch (err: any) {
       console.error('Failed to start scanner:', err);
-      setError('Failed to start camera. Please ensure camera permissions are granted.');
+      setError('Camera initialization failed. Please check permissions and try again.');
+      setIsScanning(false);
     }
   };
 

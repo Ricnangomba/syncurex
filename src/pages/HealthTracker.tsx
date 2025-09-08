@@ -8,10 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Activity, Plus, TrendingUp, Heart, Thermometer, Weight, Smartphone } from 'lucide-react';
+import { Activity, Plus, TrendingUp, Heart, Thermometer, Weight, Smartphone, UserCheck, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 import HealthDataSync from '@/components/health/HealthDataSync';
+import DoctorProfile from '@/components/health/DoctorProfile';
+import HealthAlerts from '@/components/health/HealthAlerts';
 
 interface HealthRecord {
   id: string;
@@ -33,6 +36,7 @@ interface SyncedHealthData {
 
 const HealthTracker = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [healthRecords, setHealthRecords] = useState<HealthRecord[]>([]);
   const [syncedData, setSyncedData] = useState<SyncedHealthData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -47,6 +51,7 @@ const HealthTracker = () => {
 
   const metricTypes = [
     { value: 'blood_pressure', label: 'Blood Pressure', unit: 'mmHg', icon: Heart },
+    { value: 'blood_sugar', label: 'Blood Sugar', unit: 'mg/dL', icon: Activity },
     { value: 'weight', label: 'Weight', unit: 'lbs', icon: Weight },
     { value: 'temperature', label: 'Temperature', unit: '°F', icon: Thermometer },
     { value: 'heart_rate', label: 'Heart Rate', unit: 'bpm', icon: Activity },
@@ -106,6 +111,9 @@ const HealthTracker = () => {
 
       if (error) throw error;
       
+      // Check for critical readings
+      checkCriticalReading(newRecord.record_type, newRecord.value);
+      
       setNewRecord({
         record_type: 'blood_pressure',
         value: '',
@@ -117,6 +125,52 @@ const HealthTracker = () => {
     } catch (error) {
       console.error('Error adding health record:', error);
     }
+  };
+
+  const checkCriticalReading = (recordType: string, value: string) => {
+    const numValue = parseFloat(value);
+    
+    if (recordType === 'blood_pressure') {
+      // Assuming format like "140/90"
+      const parts = value.split('/');
+      if (parts.length === 2) {
+        const systolic = parseInt(parts[0]);
+        const diastolic = parseInt(parts[1]);
+        
+        if (systolic >= 140 || diastolic >= 90) {
+          toast({
+            title: "⚠️ Critical Blood Pressure Reading",
+            description: `Stage 2 Hypertension detected: ${value}. Please contact your doctor immediately.`,
+            variant: "destructive"
+          });
+        }
+      }
+    } else if (recordType === 'blood_sugar') {
+      if (numValue < 55) {
+        toast({
+          title: "🚨 SEVERE HYPOGLYCEMIA",
+          description: `Dangerously low blood sugar: ${value} mg/dL. Seek immediate medical attention!`,
+          variant: "destructive"
+        });
+      } else if (numValue >= 600) {
+        toast({
+          title: "🚨 CRITICAL HYPERGLYCEMIA", 
+          description: `Extremely high blood sugar: ${value} mg/dL. Emergency medical care needed!`,
+          variant: "destructive"
+        });
+      } else if (numValue >= 240) {
+        toast({
+          title: "⚠️ High Blood Sugar Alert",
+          description: `Risk of DKA: ${value} mg/dL. Contact your doctor immediately.`,
+          variant: "destructive"
+        });
+      }
+    }
+  };
+
+  const handleCriticalReading = (type: string, value: string, severity: string) => {
+    // This will be called by HealthAlerts component for webhook integration
+    console.log(`Critical reading: ${type} - ${value} - ${severity}`);
   };
 
   const getCombinedChartData = (recordType: string) => {
@@ -240,11 +294,19 @@ const HealthTracker = () => {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="sync">
             <Smartphone className="w-4 h-4 mr-2" />
             Device Sync
+          </TabsTrigger>
+          <TabsTrigger value="doctor">
+            <UserCheck className="w-4 h-4 mr-2" />
+            Doctor Info
+          </TabsTrigger>
+          <TabsTrigger value="alerts">
+            <AlertTriangle className="w-4 h-4 mr-2" />
+            Alerts
           </TabsTrigger>
         </TabsList>
 
@@ -312,6 +374,14 @@ const HealthTracker = () => {
 
         <TabsContent value="sync">
           <HealthDataSync />
+        </TabsContent>
+
+        <TabsContent value="doctor">
+          <DoctorProfile />
+        </TabsContent>
+
+        <TabsContent value="alerts">
+          <HealthAlerts onCriticalReading={handleCriticalReading} />
         </TabsContent>
       </Tabs>
 
