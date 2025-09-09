@@ -123,8 +123,9 @@ const HealthTracker = () => {
     }
   };
 
+  // Use Vite env variable for doctor phone number (never process.env in browser)
   const triggerEmergencyAlert = async (type: string, value: string, severity: string) => {
-    const doctorPhone = process.env.DOCTOR_PHONE || '+19786345219';
+    const doctorPhone = import.meta.env.VITE_DOCTOR_PHONE || '+19786345219';
     const alertMsg = `ALERT: Patient ${user?.email}'s ${type} is ${value}. Severity: ${severity}. Please review.`;
     await sendAlert({ to: doctorPhone, body: alertMsg });
   };
@@ -219,6 +220,8 @@ const HealthTracker = () => {
       </div>
     );
   }
+
+  console.log("HealthTracker loaded");
 
   return (
     <div className="container mx-auto px-4 py-8">

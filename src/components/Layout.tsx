@@ -31,6 +31,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { name: 'Profile', path: '/profile', icon: <User className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> },
   ];
 
+  console.log("Layout loaded");
+
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
       {/* Mobile sidebar overlay */}

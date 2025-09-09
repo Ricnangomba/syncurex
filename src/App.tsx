@@ -1,5 +1,5 @@
-
 import React from 'react';
+console.log("Main/App loaded");
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -29,56 +29,41 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
-            <Route 
-              path="/dashboard" 
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Dashboard />
-                  </Layout>
-                </ProtectedRoute>
-              } 
-            />
-            <Route
-              path="/medications"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Medications />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/appointments"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Appointments />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/health-tracker"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <HealthTracker />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Profile />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/dashboard" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Dashboard />
+                </Layout>
+              </ProtectedRoute>
+            } />
+            <Route path="/medications" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Medications />
+                </Layout>
+              </ProtectedRoute>
+            } />
+            <Route path="/appointments" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Appointments />
+                </Layout>
+              </ProtectedRoute>
+            } />
+            {<Route path="/health-tracker" element={
+              <ProtectedRoute>
+                <Layout>
+                  <HealthTracker />
+                </Layout>
+              </ProtectedRoute>
+            } />}
+            <Route path="/profile" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Profile />
+                </Layout>
+              </ProtectedRoute>
+            } />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
